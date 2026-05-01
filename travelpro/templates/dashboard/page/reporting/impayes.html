@@ -1,0 +1,291 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Impayés{% endblock %}
+{% block breadcrumb_root %}Finances & CA{% endblock %}
+
+{% block topbar_action %}
+<div class="reporting-topbar-actions">
+  <a href="{% url 'reporting:export_impayes_csv' %}" class="topbar-btn-export">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Exporter impayés
+  </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">Suivi des Impayés</h1>
+    <p class="dash-page-subtitle">{{ nb_total }} facture{{ nb_total|pluralize }} en impayé</p>
+  </div>
+  <div class="reporting-header-nav">
+    <a href="{% url 'reporting:dashboard' %}" class="reporting-nav-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      Vue globale
+    </a>
+    <a href="{% url 'reporting:ca_par_agent' %}" class="reporting-nav-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+      </svg>
+      Par agent
+    </a>
+    <a href="{% url 'reporting:impayes' %}" class="reporting-nav-pill reporting-nav-pill-active">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      Impayés
+    </a>
+  </div>
+</div>
+
+<!-- ══ KPIs RETARD ══════════════════════════════════════════ -->
+<div class="reporting-kpis-grid reporting-kpis-grid-4">
+
+  <div class="reporting-kpi-card reporting-kpi-alert">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Montant total dû</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-red">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value reporting-kpi-value-danger">
+      {{ montant_total_du|floatformat:0 }}
+      <span class="reporting-kpi-devise">FCFA</span>
+    </div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub reporting-kpi-sub-danger">{{ nb_total }} facture{{ nb_total|pluralize }}</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Retard &lt; 30 jours</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value">{{ nb_moins_30j }}</div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub">factures</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Retard 30–60 jours</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value">{{ nb_30_60j }}</div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub">factures</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-card reporting-kpi-alert-severe">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Retard &gt; 60 jours</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-red">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value reporting-kpi-value-danger">{{ nb_plus_60j }}</div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub reporting-kpi-sub-danger">critique</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ FILTRES ═════════════════════════════════════════════ -->
+<div class="dash-filters">
+  <div class="dash-filters-form">
+    <div class="dash-search-wrap">
+      <svg class="dash-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" class="dash-search-input" id="searchInput"
+             placeholder="Rechercher une facture, un client…"
+             value="{{ search }}" autocomplete="off"/>
+      {% if search %}
+      <a href="{% url 'reporting:impayes' %}" class="dash-search-clear">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ══ TABLEAU IMPAYÉS ═════════════════════════════════════ -->
+<div class="dash-card dash-card-table">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      Factures impayées
+    </h2>
+    <span class="dash-date">{{ page_obj.start_index }}–{{ page_obj.end_index }} sur {{ nb_total }}</span>
+  </div>
+
+  {% if impayes %}
+  <div class="prospects-table-wrap">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Numéro</th>
+          <th>Client</th>
+          <th>Agent</th>
+          <th>Destination</th>
+          <th>Montant dû</th>
+          <th>Échéance</th>
+          <th>Retard</th>
+          <th class="text-right">Relance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in impayes %}
+        {% with jours_retard=f.est_en_retard %}
+        <tr class="dash-table-row {% if f.date_echeance < today %}reporting-row-retard{% endif %}"
+            id="row-impaye-{{ f.id }}">
+          <td>
+            <span class="fact-numero">{{ f.numero }}</span>
+          </td>
+          <td>
+            <div class="dash-table-name">{{ f.client.nom_complet }}</div>
+          </td>
+          <td>
+            <div class="dash-table-sub">{{ f.agent.get_full_name }}</div>
+          </td>
+          <td>
+            <span class="dash-date">{{ f.destination|truncatechars:22 }}</span>
+          </td>
+          <td>
+            <div>
+              <span class="dash-amount reporting-ca-value">
+                {{ f.solde_restant|floatformat:0 }} {{ f.devise }}
+              </span>
+              <div class="dash-table-sub">
+                payé : {{ f.montant_paye|floatformat:0 }} / {{ f.montant_ttc|floatformat:0 }}
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="dash-date-retard">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              </svg>
+              {{ f.date_echeance|date:"d/m/Y" }}
+            </span>
+          </td>
+          <td>
+            {% with nb_jours=f.date_echeance|timesince:today %}
+            <span class="reporting-retard-badge {% if f.date_echeance < today %}reporting-retard-badge-danger{% endif %}">
+              {% if f.date_echeance < today %}
+                {% with delta=today|date:"U"|add:"0" %}
+                {% endwith %}
+                En retard
+              {% else %}
+                À échéance
+              {% endif %}
+            </span>
+            {% endwith %}
+          </td>
+          <td>
+            <div class="dash-actions">
+              <button class="dash-action-btn reporting-btn-relance btn-relancer-impaye"
+                      data-id="{{ f.id }}"
+                      data-numero="{{ f.numero }}"
+                      data-client="{{ f.client.nom_complet }}"
+                      title="Envoyer email de relance">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </button>
+              <a href="{% url 'facturations:facture_list' %}?q={{ f.numero }}"
+                 class="dash-action-btn dash-action-view" title="Voir la facture">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="dash-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search %}&q={{ search }}{% endif %}" class="dash-page-btn">← Précédent</a>
+    {% endif %}
+    <span class="dash-page-info">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search %}&q={{ search }}{% endif %}" class="dash-page-btn">Suivant →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="dash-empty-state">
+    <div class="dash-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <h3 class="dash-empty-title">Aucun impayé</h3>
+    <p class="dash-empty-desc">
+      {% if search %}Aucun résultat pour "{{ search }}".
+      {% else %}Toutes les factures sont à jour. Excellent !{% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  window.REPORTING_URLS = {
+    relancerImpaye: function(id) {
+      return "/reporting/impayes/" + id + "/relancer/";
+    },
+  };
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reporting/impayes.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% load static %}
+<header class="dash-topbar">
+
+  <!-- Gauche : toggle + breadcrumb -->
+  <div class="topbar-left">
+    <button class="topbar-toggle" id="sidebarToggle" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="topbar-breadcrumb">
+      <span class="topbar-breadcrumb-root">
+        {% block breadcrumb_root %}Tableau de bord{% endblock %}
+      </span>
+      {% block breadcrumb_extra %}{% endblock %}
+    </div>
+  </div>
+
+  <!-- Droite : actions + utilisateur -->
+  <div class="topbar-right">
+
+    <!-- Bouton action principal de la page -->
+   {% if topbar_action %}
+    {{ topbar_action|safe }}
+   {% endif %}
+
+    <!-- Séparateur -->
+    <div class="topbar-sep"></div>
+
+    <!-- Avatar utilisateur -->
+    <div class="topbar-user-wrap" id="topbarUserWrap">
+      <button class="topbar-user-btn" id="topbarUserBtn" aria-expanded="false">
+        <div class="topbar-user-avatar">
+          {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+        </div>
+        <div class="topbar-user-info">
+          <span class="topbar-user-name">{{ request.user.get_full_name }}</span>
+          <span class="topbar-user-role">{{ request.user.get_role_display }}</span>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="topbar-chevron">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      <!-- Dropdown -->
+      <div class="topbar-dropdown" id="topbarDropdown">
+        <div class="topbar-dropdown-header">
+          <div class="topbar-dropdown-name">{{ request.user.get_full_name }}</div>
+          <div class="topbar-dropdown-email">{{ request.user.email }}</div>
+        </div>
+        <a href="#" class="topbar-dropdown-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          Mon profil
+        </a>
+        <a href="#" class="topbar-dropdown-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            <path d="M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+          Paramètres
+        </a>
+        <div class="topbar-dropdown-divider"></div>
+        <form method="post" action="{% url 'users:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="topbar-dropdown-item topbar-dropdown-logout">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Déconnexion
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<script>
+  // Dropdown topbar
+  const btn = document.getElementById('topbarUserBtn');
+  const drop = document.getElementById('topbarDropdown');
+  btn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = drop.classList.toggle('topbar-dropdown-open');
+    btn.setAttribute('aria-expanded', open);
+  });
+  document.addEventListener('click', () => {
+    drop?.classList.remove('topbar-dropdown-open');
+    btn?.setAttribute('aria-expanded', 'false');
+  });
+</script>

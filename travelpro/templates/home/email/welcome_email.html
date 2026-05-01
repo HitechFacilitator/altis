@@ -1,0 +1,98 @@
+{% extends "home/email/email_base.html" %}
+
+{% block subject %}Bienvenue sur DB Travel Agency — Compte activé !{% endblock %}
+
+{% block header_extra %}
+<tr>
+  <td align="center">
+    <span class="email-header-badge">🎉 Compte activé</span>
+  </td>
+</tr>
+{% endblock %}
+
+{% block body %}
+
+  <!-- Titre -->
+  <h1 class="email-title">
+    Bienvenue chez<br />
+    <span class="email-title-accent">DB Travel Agency !</span>
+  </h1>
+  <hr class="email-divider-accent" />
+
+  <!-- Salutation -->
+  <p class="email-greeting">
+    Bonjour <strong>{{ user.get_full_name }}</strong>,
+  </p>
+  <p class="email-text email-text-accent">
+    Votre compte a été <strong>activé avec succès</strong>.
+    Vous pouvez dès maintenant accéder à votre espace et profiter de tous nos services.
+  </p>
+
+  <!-- Carte récap compte -->
+  <div class="email-info-card">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td class="email-info-row-label" style="border-bottom:1px solid #EEF2F7;">Email</td>
+        <td class="email-info-row-value" style="text-align:right;border-bottom:1px solid #EEF2F7;padding:6px 0;">
+          {{ user.email }}
+        </td>
+      </tr>
+      <tr>
+        <td class="email-info-row-label" style="border-bottom:1px solid #EEF2F7;">Rôle</td>
+        <td class="email-info-row-value" style="text-align:right;border-bottom:1px solid #EEF2F7;padding:6px 0;">
+          {{ user.get_role_display }}
+        </td>
+      </tr>
+      <tr>
+        <td class="email-info-row-label">Statut</td>
+        <td style="text-align:right;padding:6px 0;">
+          <span class="email-badge-active">● Actif</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Ce que vous pouvez faire -->
+  <p class="email-otp-label" style="margin-bottom:14px;">Avec votre compte vous pouvez :</p>
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">
+    {% for item in features %}
+    <tr>
+      <td style="padding:5px 0;">
+        <span class="email-feature-icon">✓</span>
+        <span class="email-feature-text">{{ item }}</span>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td style="padding:5px 0;">
+        <span class="email-feature-icon">✓</span>
+        <span class="email-feature-text">Gérer vos dossiers de voyage et visas</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:5px 0;">
+        <span class="email-feature-icon">✓</span>
+        <span class="email-feature-text">Suivre vos prospects et clients</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:5px 0;">
+        <span class="email-feature-icon">✓</span>
+        <span class="email-feature-text">Créer et gérer vos devis et factures</span>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <!-- Bouton CTA -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td class="email-cta-td">
+        <a href="{{ login_url }}" class="email-btn email-btn-accent">
+          Accéder à mon espace →
+        </a>
+      </td>
+    </tr>
+  </table>
+
+{% endblock %}

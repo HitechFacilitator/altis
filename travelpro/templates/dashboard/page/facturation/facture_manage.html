@@ -1,0 +1,525 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Factures{% endblock %}
+{% block breadcrumb_root %}Factures{% endblock %}
+
+{% block topbar_action %}{% endblock %}
+
+{% block content %}
+
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">Factures</h1>
+    <p class="dash-page-subtitle">{{ total }} facture{% if total > 1 %}s{% endif %} au total</p>
+  </div>
+</div>
+
+<!-- FILTRES -->
+<div class="dash-filters">
+  <div class="dash-filters-form">
+    <div class="dash-search-wrap">
+      <svg class="dash-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" class="dash-search-input" id="searchInput"
+             placeholder="Rechercher une facture…" value="{{ search }}" autocomplete="off"/>
+      {% if search %}
+      <a href="{% url 'facturations:facture_list' %}{% if statut_filtre %}?statut={{ statut_filtre }}{% endif %}" class="dash-search-clear">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </a>
+      {% endif %}
+    </div>
+    <div class="dash-filter-pills">
+      <a href="{% url 'facturations:facture_list' %}{% if search %}?q={{ search }}{% endif %}"
+         class="dash-pill {% if not statut_filtre %}dash-pill-active{% endif %}">
+        Toutes <span class="dash-pill-count">{{ total }}</span>
+      </a>
+      {% for val, label in statut_choices %}
+      <a href="{% url 'facturations:facture_list' %}?statut={{ val }}{% if search %}&q={{ search }}{% endif %}"
+         class="dash-pill {% if statut_filtre == val %}dash-pill-active{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- TABLEAU FACTURES -->
+<div class="dash-card dash-card-table">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      Liste des factures
+    </h2>
+    <span class="dash-date">{{ page_obj.start_index }}–{{ page_obj.end_index }} sur {{ total }}</span>
+  </div>
+
+  {% if factures %}
+  <div class="prospects-table-wrap">
+    <table class="dash-table" id="facturesTable">
+      <thead>
+        <tr>
+          <th>Numéro</th>
+          <th>Client</th>
+          <th>Destination</th>
+          <th>TTC</th>
+          <th>Payé</th>
+          <th>Échéance</th>
+          <th>Statut</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="facturesTableBody">
+        {% for f in factures %}
+        <tr class="dash-table-row" id="row-{{ f.id }}" data-id="{{ f.id }}">
+          <td><span class="fact-numero">{{ f.numero }}</span></td>
+          <td>
+            <div class="dash-table-contact">
+              <div class="dash-table-avatar">{{ f.client.nom_complet|first|upper }}</div>
+              <div>
+                <div class="dash-table-name">{{ f.client.nom_complet }}</div>
+                <div class="dash-table-sub">{{ f.agent.get_full_name }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="dash-date">{{ f.destination|truncatechars:25 }}</span></td>
+          <td><span class="dash-amount">{{ f.montant_ttc|floatformat:0 }} {{ f.devise }}</span></td>
+          <td>
+            {% if f.montant_paye %}
+            <span class="dash-amount">{{ f.montant_paye|floatformat:0 }} {{ f.devise }}</span>
+            {% else %}
+            <span class="dash-empty-val">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if f.est_en_retard %}
+            <span class="dash-date-retard">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              </svg>
+              {{ f.date_echeance|date:"d/m/Y" }}
+            </span>
+            {% else %}
+            <span class="dash-date">{{ f.date_echeance|date:"d/m/Y" }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="fact-badge fact-badge-{{ f.statut }}">{{ f.get_statut_display }}</span>
+          </td>
+          <td>
+            <div class="dash-actions">
+
+              <!-- Voir le détail — tous les rôles -->
+              <button class="dash-action-btn dash-action-view btn-voir-facture"
+                      data-id="{{ f.id }}" title="Voir le détail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+
+             <!-- Export PDF — seulement si statut VALIDEE ou PAYEE -->
+              {% if request.user.is_agent_voyage or request.user.is_administrateur or request.user.is_directeur %}
+              {% if f.statut == 'validee' or f.statut == 'payee' %}
+              <a class="dash-action-btn fact-btn-pdf"
+                href="{% url 'facturations:facture_export_pdf' f.id %}"
+                target="_blank"
+                title="Exporter en PDF">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="12" y1="18" x2="12" y2="12"/>
+                  <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+              </a>
+              {% endif %}
+              {% endif %}
+
+              <!-- Soumettre — Agent uniquement, statut brouillon ou rejeté -->
+              {% if request.user.is_agent_voyage or request.user.is_administrateur %}
+              {% if f.statut == 'brouillon' or f.statut == 'rejetee' %}
+              <button class="dash-action-btn fact-btn-soumettre btn-soumettre-facture"
+                      data-id="{{ f.id }}" data-numero="{{ f.numero }}"
+                      title="Soumettre au Directeur">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+              {% endif %}
+
+              <!-- Enregistrer paiement — Agent, statut validée -->
+              {% if f.statut == 'validee' %}
+              <button class="dash-action-btn fact-btn-paiement btn-paiement-facture"
+                      data-id="{{ f.id }}" data-numero="{{ f.numero }}"
+                      title="Enregistrer un paiement">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                  <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+              </button>
+              {% endif %}
+              {% endif %}
+
+              <!-- Valider / Rejeter — Directeur + Admin, statut soumise -->
+              {% if request.user.is_directeur or request.user.is_administrateur %}
+              {% if f.statut == 'soumise' %}
+              <button class="dash-action-btn dash-action-convert btn-valider-facture"
+                      data-id="{{ f.id }}" data-numero="{{ f.numero }}"
+                      title="Valider la facture">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              <button class="dash-action-btn dash-action-delete btn-rejeter-facture"
+                      data-id="{{ f.id }}" data-numero="{{ f.numero }}"
+                      title="Rejeter la facture">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+              {% endif %}
+              {% endif %}
+
+              <!-- Annuler — Admin uniquement -->
+              {% if request.user.is_administrateur %}
+              {% if f.statut != 'payee' and f.statut != 'annulee' %}
+              <button class="dash-action-btn dash-action-delete btn-annuler-facture"
+                      data-id="{{ f.id }}" data-numero="{{ f.numero }}"
+                      title="Annuler la facture">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+              </button>
+              {% endif %}
+              {% endif %}
+
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="dash-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}" class="dash-page-btn">← Précédent</a>
+    {% endif %}
+    <span class="dash-page-info">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}" class="dash-page-btn">Suivant →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="dash-empty-state">
+    <div class="dash-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+    </div>
+    <h3 class="dash-empty-title">Aucune facture trouvée</h3>
+    <p class="dash-empty-desc">
+      {% if search or statut_filtre %}Aucun résultat pour vos critères.
+      {% else %}Les factures apparaissent après conversion d'un devis accepté.{% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — DÉTAIL FACTURE
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalDetail">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-xl">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title" id="detail-titre">Fiche facture</div>
+        <div class="modal-subtitle" id="detail-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detail-body">
+      <div class="modal-loading" id="detail-loading">Chargement…</div>
+      <div id="detail-content" class="hidden">
+        <div class="modal-detail-grid">
+          <div class="modal-detail-left">
+            <div class="modal-detail-avatar fact-avatar-doc">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <div class="modal-detail-name" id="detail-numero"></div>
+            <div id="detail-statut-badge"></div>
+            <div class="fact-solde-block" id="detail-solde-block"></div>
+
+            <!-- Bouton export PDF depuis le modal -->
+            <div class="modal-detail-actions" id="detail-pdf-action"></div>
+          </div>
+          <div class="modal-detail-fields">
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Client</span>
+              <span class="modal-field-value" id="detail-client"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Agent</span>
+              <span class="modal-field-value" id="detail-agent"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Destination</span>
+              <span class="modal-field-value" id="detail-destination"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Voyageurs</span>
+              <span class="modal-field-value" id="detail-voyageurs"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Émission</span>
+              <span class="modal-field-value" id="detail-emission"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Échéance</span>
+              <span class="modal-field-value" id="detail-echeance"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Montant HT</span>
+              <span class="modal-field-value" id="detail-ht"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Montant TTC</span>
+              <span class="modal-field-value fact-ttc-value" id="detail-ttc"></span>
+            </div>
+            <div class="modal-detail-field modal-detail-field-full hidden" id="detail-motif-block">
+              <span class="modal-field-label">Motif de rejet</span>
+              <span class="modal-field-value fact-motif-rejet" id="detail-motif"></span>
+            </div>
+            <div class="modal-detail-field modal-detail-field-full">
+              <span class="modal-field-label">Prestations</span>
+              <span class="modal-field-value" id="detail-prestations"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historique paiements -->
+        <div class="modal-journal">
+          <div class="modal-journal-title">Historique des paiements</div>
+          <div class="modal-journal-entries" id="paiements-entries">
+            <div class="modal-journal-empty">Aucun paiement enregistré.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-error hidden" id="detail-error"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — REJETER UNE FACTURE
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalRejeter">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-red">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Rejeter la facture</div>
+        <div class="modal-subtitle" id="rejeter-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="rejeter-id"/>
+      <div class="modal-field">
+        <label class="modal-label" for="rejeter-motif">
+          Motif de rejet <span class="modal-required">*</span>
+        </label>
+        <textarea class="modal-textarea" id="rejeter-motif" name="motif" rows="4"
+                  placeholder="Décrivez le problème constaté sur cette facture…"></textarea>
+        <span class="modal-field-error hidden" id="err-rejeter-motif"></span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerRejeter">Annuler</button>
+      <button class="modal-btn-danger" id="btnConfirmerRejeter">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        Rejeter
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — ENREGISTRER UN PAIEMENT
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalPaiement">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Enregistrer un paiement</div>
+        <div class="modal-subtitle" id="paiement-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="paiement-id"/>
+      <div class="fact-solde-info" id="paiement-solde-info"></div>
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="paiement-date">
+            Date <span class="modal-required">*</span>
+          </label>
+          <input type="date" class="modal-input" id="paiement-date" name="date_paiement"/>
+          <span class="modal-field-error hidden" id="err-paiement-date"></span>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="paiement-montant">
+            Montant <span class="modal-required">*</span>
+          </label>
+          <input type="number" class="modal-input" id="paiement-montant"
+                 name="montant" min="0" step="100"/>
+          <span class="modal-field-error hidden" id="err-paiement-montant"></span>
+        </div>
+      </div>
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="paiement-mode">
+            Mode <span class="modal-required">*</span>
+          </label>
+          <select class="modal-select" id="paiement-mode" name="mode_paiement">
+            <option value="">— Choisir —</option>
+            {% for val, label in mode_paiement_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+          <span class="modal-field-error hidden" id="err-paiement-mode"></span>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="paiement-reference">Référence</label>
+          <input type="text" class="modal-input" id="paiement-reference"
+                 name="reference" placeholder="N° virement…"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerPaiement">Annuler</button>
+      <button class="modal-btn-primary" id="btnConfirmerPaiement">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — CONFIRMER VALIDATION
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalValider">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Valider la facture</div>
+        <div class="modal-subtitle">Confirmation requise</div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-confirm-icon modal-confirm-icon-green">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <p class="modal-confirm-text">
+        Valider la facture <strong id="valider-numero"></strong> ?
+        L'agent pourra enregistrer les paiements.
+      </p>
+      <input type="hidden" id="valider-id"/>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerValider">Annuler</button>
+      <button class="modal-btn-primary" id="btnConfirmerValider">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Valider
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.FACTURE_URLS = {
+    list:      "{% url 'facturations:facture_list' %}",
+    detail:    function(id) { return "/facturation/factures/" + id + "/detail/"; },
+    soumettre: function(id) { return "/facturation/factures/" + id + "/soumettre/"; },
+    valider:   function(id) { return "/facturation/factures/" + id + "/valider/"; },
+    rejeter:   function(id) { return "/facturation/factures/" + id + "/rejeter/"; },
+    annuler:   function(id) { return "/facturation/factures/" + id + "/annuler/"; },
+    paiement:  function(id) { return "/facturation/factures/" + id + "/paiement/"; },
+    exportPdf: function(id) { return "/facturation/factures/" + id + "/export-pdf/"; },
+  };
+</script>
+<script src="{% static 'js/facturation/facture_manager.js' %}"></script>
+{% endblock %}

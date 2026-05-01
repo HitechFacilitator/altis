@@ -1,0 +1,138 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Tableau de bord{% endblock %} — DB Travel Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/output.css' %}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dash-body">
+
+  <div class="dash-wrapper" id="dashWrapper">
+
+    <!-- ── SIDEBAR ─────────────────────────── -->
+    {% include "dashboard/includes/_sidebar.html" %}
+
+    <!-- ── MAIN AREA ───────────────────────── -->
+    <div class="dash-main" id="dashMain">
+
+      <!-- Topbar -->
+      {% include "dashboard/includes/_topbar.html" %}
+
+      <!-- Page content -->
+      <main class="dash-content">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ── Toast global ──────────────────────── -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script src="{% static 'js/common/toast_manager.js' %}"></script>
+    <script src="{% static 'js/common/delete_modal_manager.js' %}"></script>
+    <script src="{% static 'js/common/notification_manager.js' %}"></script>
+  <!-- ── Scripts globaux ───────────────────── -->
+  <script>
+    /* ═══════════════════════════════════════════════
+       UTILS GLOBAUX
+    ═══════════════════════════════════════════════ */
+// Dans base.html, remplacez la fonction getCsrf()
+function getCsrf() {
+  // Méthode 1 : depuis le meta tag (prioritaire)
+  const metaToken = document.querySelector('meta[name="csrf-token"]');
+  if (metaToken && metaToken.getAttribute('content')) {
+    return metaToken.getAttribute('content');
+  }
+  
+     const cookieValue = document.cookie.split('; ')
+          .find(row => row.startsWith('csrftoken='))
+          ?.split('=')[1];
+        
+        if (cookieValue) {
+          return cookieValue;
+        }
+        
+        console.warn('CSRF token not found!');
+        return '';
+      }
+    // Fetch JSON helper
+    async function apiPost(url, data = {}) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrf(),
+        },
+        body: JSON.stringify(data),
+      });
+      return res.json();
+    }
+
+    async function apiGet(url) {
+      const res = await fetch(url, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      return res.json();
+    }
+
+    // Toast
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
+        <span class="toast-msg">${message}</span>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('toast-show'));
+      setTimeout(() => {
+        toast.classList.remove('toast-show');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Modal helpers
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('modal-open');
+        document.body.classList.add('modal-active');
+      }
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('modal-open');
+        document.body.classList.remove('modal-active');
+      }
+    }
+
+    // Fermeture modals via overlay ou boutons .modal-close
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-overlay')) {
+        e.target.closest('.modal-wrap')?.classList.remove('modal-open');
+        document.body.classList.remove('modal-active');
+      }
+      if (e.target.closest('.modal-close')) {
+        e.target.closest('.modal-wrap')?.classList.remove('modal-open');
+        document.body.classList.remove('modal-active');
+      }
+    });
+
+    // Sidebar toggle mobile
+    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+      document.getElementById('dashWrapper').classList.toggle('sidebar-open');
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

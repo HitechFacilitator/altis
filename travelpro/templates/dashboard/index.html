@@ -1,0 +1,242 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block breadcrumb_root %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">
+      Bonjour, {{ request.user.first_name }} 👋
+    </h1>
+    <p class="dash-page-subtitle">
+      Voici un résumé de votre activité — {{ today|date:"l d F Y" }}
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════ COMMERCIAL ══════════════════ -->
+{% if request.user.is_commercial %}
+
+  <!-- Statistiques -->
+  <div class="dash-stats-grid">
+    <div class="dash-stat-card">
+      <div class="dash-stat-icon dash-stat-icon-blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="dash-stat-body">
+        <span class="dash-stat-label">Total prospects</span>
+        <span class="dash-stat-value">{{ stats.total|default:0 }}</span>
+      </div>
+    </div>
+    <div class="dash-stat-card">
+      <div class="dash-stat-icon dash-stat-icon-green">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="dash-stat-body">
+        <span class="dash-stat-label">Convertis</span>
+        <span class="dash-stat-value">{{ stats.converti|default:0 }}</span>
+      </div>
+    </div>
+    <div class="dash-stat-card">
+      <div class="dash-stat-icon dash-stat-icon-orange">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div class="dash-stat-body">
+        <span class="dash-stat-label">Relances aujourd'hui</span>
+        <span class="dash-stat-value">{{ nb_jour|default:0 }}</span>
+      </div>
+    </div>
+    <div class="dash-stat-card dash-stat-card-danger">
+      <div class="dash-stat-icon dash-stat-icon-red">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div class="dash-stat-body">
+        <span class="dash-stat-label">En retard</span>
+        <span class="dash-stat-value">{{ nb_retard|default:0 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grille principale -->
+  <div class="dash-grid-2-1">
+
+    <!-- Derniers prospects -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h2 class="dash-card-title">Mes prospects récents</h2>
+        <a href="{% url 'prospects:list' %}" class="dash-card-link">Voir tout →</a>
+      </div>
+      <div class="dash-card-body">
+        {% if derniers_prospects %}
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Statut</th>
+                <th>Relance</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in derniers_prospects %}
+              <tr class="dash-table-row">
+                <td>
+                  <div class="dash-table-name">{{ p.nom_complet }}</div>
+                  <div class="dash-table-sub">{{ p.email }}</div>
+                </td>
+                <td>
+                  <span class="prospect-badge prospect-badge-{{ p.statut }}">
+                    {{ p.get_statut_display }}
+                  </span>
+                </td>
+                <td>
+                  {% if p.date_relance %}
+                    <span class="{% if p.relance_en_retard %}dash-date-retard{% else %}dash-date{% endif %}">
+                      {{ p.date_relance|date:"d/m/Y" }}
+                    </span>
+                  {% else %}
+                    <span class="dash-date-empty">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="{% url 'prospects:list' %}?detail={{ p.id }}" class="dash-table-btn">
+                    Voir
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="dash-empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+            </svg>
+            <p>Aucun prospect pour l'instant.</p>
+            <a href="{% url 'prospects:list' %}" class="dash-empty-btn">Créer mon premier prospect</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Colonne droite -->
+    <div class="dash-col-right">
+
+      <!-- Relances en retard -->
+      {% if relances_retard %}
+      <div class="dash-card dash-card-alert">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title dash-card-title-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+            </svg>
+            Relances en retard
+          </h2>
+        </div>
+        <div class="dash-card-body">
+          {% for p in relances_retard %}
+          <div class="dash-relance-item dash-relance-retard">
+            <div class="dash-relance-info">
+              <span class="dash-relance-name">{{ p.nom_complet }}</span>
+              <span class="dash-relance-date">{{ p.date_relance|date:"d/m/Y" }}</span>
+            </div>
+            <span class="prospect-badge prospect-badge-{{ p.statut }}">{{ p.get_statut_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Relances du jour -->
+      {% if relances_jour %}
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h2 class="dash-card-title">Aujourd'hui</h2>
+        </div>
+        <div class="dash-card-body">
+          {% for p in relances_jour %}
+          <div class="dash-relance-item">
+            <div class="dash-relance-info">
+              <span class="dash-relance-name">{{ p.nom_complet }}</span>
+              <span class="dash-relance-phone">{{ p.telephone|default:"—" }}</span>
+            </div>
+            <span class="prospect-badge prospect-badge-{{ p.statut }}">{{ p.get_statut_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- CTA si tout vide -->
+      {% if not relances_retard and not relances_jour %}
+      <div class="dash-card dash-card-clean">
+        <div class="dash-empty-small">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <p>Aucune relance en attente.</p>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+<!-- ══════════════════ ADMIN ══════════════════ -->
+{% elif request.user.is_administrateur %}
+  <div class="dash-stats-grid">
+    <div class="dash-stat-card">
+      <div class="dash-stat-icon dash-stat-icon-blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="dash-stat-body">
+        <span class="dash-stat-label">Utilisateurs actifs</span>
+        <span class="dash-stat-value">{{ stats.total_users|default:0 }}</span>
+      </div>
+    </div>
+    <div class="dash-stat-card">
+      <div class="dash-stat-icon dash-stat-icon-green">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="dash-stat-body">
+        <span class="dash-stat-label">Total prospects</span>
+        <span class="dash-stat-value">{{ stats.total_prospects|default:0 }}</span>
+      </div>
+    </div>
+  </div>
+
+<!-- ══════════════════ AUTRES RÔLES ══════════════════ -->
+{% else %}
+  <div class="dash-card dash-card-center">
+    <div class="dash-welcome">
+      <h2 class="dash-welcome-title">Bienvenue sur votre espace</h2>
+      <p class="dash-welcome-text">
+        Votre tableau de bord pour le rôle <strong>{{ request.user.get_role_display }}</strong>
+        est en cours de développement.
+      </p>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

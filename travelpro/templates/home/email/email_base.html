@@ -1,0 +1,375 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>{% block subject %}DB Travel Agency{% endblock %}</title>
+  <style>
+    /*
+     * Les clients email ne supportent pas les CSS externes.
+     * Ces styles sont inlinés ici — c'est la SEULE exception autorisée
+     * car c'est la contrainte technique imposée par les clients email
+     * (Gmail, Outlook, Apple Mail ne chargent pas les feuilles CSS externes).
+     * Pour les templates web (auth, etc.), tout passe par input.css.
+     */
+
+    /* Reset email */
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+
+    /* Design tokens DB Travel Agency */
+    :root {
+      --primary: #1B3A7A;
+      --primary-dark: #122860;
+      --accent: #00A651;
+      --accent-light: #00C963;
+      --text: #1A2340;
+      --text-light: #5A6A84;
+      --gray: #8A99B0;
+      --gray-light: #EEF2F7;
+      --off-white: #F8FAFF;
+      --white: #FFFFFF;
+    }
+
+    /* ── Wrapper ── */
+    .email-wrapper {
+      background-color: #F8FAFF;
+      width: 100%;
+    }
+    .email-outer-td {
+      padding: 40px 16px;
+    }
+
+    /* ── Carte ── */
+    .email-card {
+      max-width: 580px;
+      width: 100%;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(27,58,122,0.10);
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .email-header {
+      background-color: #1B3A7A;
+      padding: 32px 40px;
+      text-align: center;
+    }
+    .email-logo-box {
+      display: inline-block;
+      background-color: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 12px;
+      padding: 12px 24px;
+    }
+    .email-logo-bold {
+      font-size: 22px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.5px;
+      font-family: Georgia, serif;
+    }
+    .email-logo-light {
+      font-size: 22px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.85);
+      margin-left: 4px;
+      font-family: Arial, sans-serif;
+    }
+    .email-header-badge {
+      display: inline-block;
+      margin-top: 16px;
+      background-color: rgba(0,166,81,0.18);
+      border: 1px solid rgba(0,166,81,0.35);
+      color: #00C963;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Corps ── */
+    .email-body {
+      padding: 40px 40px 32px;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Typographie corps */
+    .email-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #1A2340;
+      line-height: 1.25;
+      font-family: Georgia, serif;
+    }
+    .email-title-accent { color: #1B3A7A; }
+    .email-divider-accent {
+      width: 48px;
+      height: 3px;
+      background-color: #00A651;
+      border-radius: 999px;
+      margin: 0 0 20px;
+      border: none;
+    }
+    .email-greeting {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #5A6A84;
+      line-height: 1.7;
+    }
+    .email-greeting strong { color: #1A2340; }
+    .email-text {
+      margin: 0 0 28px;
+      font-size: 15px;
+      color: #5A6A84;
+      line-height: 1.7;
+    }
+    .email-text strong { color: #1B3A7A; }
+    .email-text-accent strong { color: #00A651; }
+
+    /* ── OTP Block ── */
+    .email-otp-container {
+      background-color: #F8FAFF;
+      border: 2px solid #EEF2F7;
+      border-radius: 12px;
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .email-otp-label {
+      margin: 0 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8A99B0;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-family: Arial, sans-serif;
+    }
+    .email-otp-digits {
+      display: inline-block;
+    }
+    .email-otp-digit {
+      display: inline-block;
+      width: 44px;
+      height: 52px;
+      line-height: 52px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #1B3A7A;
+      background-color: #FFFFFF;
+      border: 2px solid #1B3A7A;
+      border-radius: 10px;
+      font-family: Georgia, serif;
+      margin: 0 3px;
+    }
+    .email-otp-expiry {
+      margin: 16px 0 0;
+      font-size: 12px;
+      color: #8A99B0;
+      font-family: Arial, sans-serif;
+    }
+    .email-otp-expiry strong { color: #1B3A7A; }
+
+    /* ── Bouton CTA ── */
+    .email-cta-td { text-align: center; padding-bottom: 28px; }
+    .email-btn {
+      display: inline-block;
+      background-color: #1B3A7A;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-family: Arial, sans-serif;
+    }
+    .email-btn-accent {
+      background-color: #00A651;
+    }
+
+    /* ── Alerte sécurité ── */
+    .email-security-box {
+      background-color: #FFF8F0;
+      border-left: 3px solid #F6AD55;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin-bottom: 28px;
+    }
+    .email-security-text {
+      margin: 0;
+      font-size: 13px;
+      color: #744210;
+      line-height: 1.6;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Info card (récap compte) ── */
+    .email-info-card {
+      background-color: #F8FAFF;
+      border: 1px solid #EEF2F7;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .email-info-row-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8A99B0;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 6px 0;
+      font-family: Arial, sans-serif;
+    }
+    .email-info-row-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1A2340;
+      font-family: Arial, sans-serif;
+    }
+    .email-badge-active {
+      display: inline-block;
+      background-color: rgba(0,166,81,0.1);
+      color: #007A3D;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Features list ── */
+    .email-feature-icon { color: #00A651; font-size: 16px; margin-right: 10px; }
+    .email-feature-text { font-size: 14px; color: #5A6A84; font-family: Arial, sans-serif; }
+
+    /* ── Séparateur ── */
+    .email-separator { border: none; border-top: 1px solid #EEF2F7; margin: 0 40px; }
+
+    /* ── Footer ── */
+    .email-footer { padding: 24px 40px; text-align: center; }
+    .email-footer-text {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: #8A99B0;
+      line-height: 1.6;
+      font-family: Arial, sans-serif;
+    }
+    .email-footer-text strong { color: #1B3A7A; }
+    .email-footer-note {
+      margin: 0;
+      font-size: 11px;
+      color: #8A99B0;
+      font-family: Arial, sans-serif;
+    }
+    .email-footer-link {
+      color: #00A651;
+      font-size: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-family: Arial, sans-serif;
+    }
+    .email-footer-visit { margin: 12px 0 0; }
+
+    /* ── Bande accent bas ── */
+    .email-bottom-bar {
+      background-color: #00A651;
+      height: 4px;
+    }
+
+    /* ── Password reset info ── */
+    .email-info-box {
+      background-color: rgba(27,58,122,0.05);
+      border: 1px solid rgba(27,58,122,0.15);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+    .email-info-box-text {
+      margin: 0;
+      font-size: 14px;
+      color: #1B3A7A;
+      line-height: 1.7;
+      font-family: Arial, sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+  <table class="email-wrapper" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td class="email-outer-td" align="center">
+
+        <!-- Carte email -->
+        <table class="email-card" width="100%" cellpadding="0" cellspacing="0" border="0" align="center">
+
+          <!-- ── EN-TÊTE ── -->
+          <tr>
+            <td class="email-header">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center">
+                    <div class="email-logo-box">
+                      <span class="email-logo-bold">DB</span>
+                      <span class="email-logo-light">Travel Agency</span>
+                    </div>
+                  </td>
+                </tr>
+                {% block header_extra %}{% endblock %}
+              </table>
+            </td>
+          </tr>
+
+          <!-- ── CORPS ── -->
+          <tr>
+            <td class="email-body">
+              {% block body %}{% endblock %}
+            </td>
+          </tr>
+
+          <!-- ── SÉPARATEUR ── -->
+          <tr>
+            <td>
+              <hr class="email-separator" />
+            </td>
+          </tr>
+
+          <!-- ── PIED DE PAGE ── -->
+          <tr>
+            <td class="email-footer">
+              <p class="email-footer-text">
+                Cet email a été envoyé par <strong>DB Travel Agency</strong><br />
+                Bafoussam, Cameroun — Spécialiste Visas &amp; Immigration
+              </p>
+              <p class="email-footer-note">
+                Si vous n'êtes pas à l'origine de cette action, ignorez cet email.
+              </p>
+              <p class="email-footer-visit">
+                <a href="{{ site_url }}" class="email-footer-link">
+                  Visiter notre site →
+                </a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- ── BANDE ACCENT BAS ── -->
+          <tr>
+            <td class="email-bottom-bar"></td>
+          </tr>
+
+        </table>
+        <!-- fin carte -->
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

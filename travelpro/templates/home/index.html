@@ -1,0 +1,27 @@
+{% extends "home/base.html" %}
+{% load static %}
+{% block title %}Accueil{% endblock %}
+{% block meta_description %}DB Travel Agency — Agence spécialisée en immigration, visas, billets d'avion et services digitaux à Bafoussam, Cameroun. France, Allemagne, USA, Luxembourg, Suisse.{% endblock %}
+
+{% block content %}
+<!-- ── 1. Hero ── -->
+  {% include "home/includes/_hero.html" %}
+
+<!-- ── 2. Services ── -->
+  {% include "home/includes/_services.html" %}
+
+<!-- ── 3. Chiffres clés ── -->
+  {% include "home/includes/_stats.html" %}
+
+<!-- ── 4. CTA ── -->
+  {% include "home/includes/_cta.html" %}
+
+<!-- ── 5. Processus ── -->
+  {% include "home/includes/_processus.html" %}
+
+<!-- ── 6. Témoignages ── -->
+  {% include "home/includes/_temoignages.html" %}
+
+<!-- ── 7. Contact ── -->
+  {% include "home/includes/_contact.html" %}
+{% endblock %}

@@ -1,0 +1,195 @@
+{% load static %}
+{% with current_url=request.resolver_match.url_name current_ns=request.resolver_match.namespace %}
+<aside class="dash-sidebar" id="dashSidebar">
+
+  <div class="sidebar-logo">
+    <a href="{% url 'users:home' %}" class="sidebar-logo-link">
+      <div class="sidebar-logo-mark"><span class="sidebar-logo-db">DB</span></div>
+      <div class="sidebar-logo-text">
+        <span class="sidebar-logo-name">Travel Agency</span>
+        <span class="sidebar-logo-sub">CRM Pro</span>
+      </div>
+    </a>
+    <button class="sidebar-close-btn" id="sidebarClose" aria-label="Fermer le menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">
+      {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+    </div>
+    <div class="sidebar-user-info">
+      <span class="sidebar-user-name">{{ request.user.get_full_name }}</span>
+      <span class="sidebar-user-role">{{ request.user.get_role_display }}</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <!-- PRINCIPAL -->
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Principal</span>
+      <a href="{% url 'users:dashboard' %}"
+         class="sidebar-link {% if current_ns == 'users' and current_url == 'dashboard' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>Tableau de bord</span>
+      </a>
+    </div>
+
+    <!-- COMMERCIAL -->
+    {% if request.user.is_commercial or request.user.is_administrateur %}
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Commercial</span>
+      <a href="{% url 'prospects:list' %}"
+         class="sidebar-link {% if current_ns == 'prospects' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Prospects</span>
+        {% if nb_retard %}<span class="sidebar-badge sidebar-badge-danger">{{ nb_retard }}</span>{% endif %}
+      </a>
+      <a href="{% url 'clients:list' %}"
+         class="sidebar-link {% if current_ns == 'clients' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Clients</span>
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- AGENT DE VOYAGE -->
+    {% if request.user.is_agent_voyage %}
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Mes clients</span>
+      <a href="{% url 'clients:list' %}"
+         class="sidebar-link {% if current_ns == 'clients' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Clients</span>
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- FACTURATION — Agent + Admin -->
+    {% if request.user.is_agent_voyage or request.user.is_administrateur %}
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Facturation</span>
+      <a href="{% url 'facturations:devis_list' %}"
+         class="sidebar-link {% if current_ns == 'facturations' and 'devis' in current_url %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>Devis</span>
+      </a>
+      <a href="{% url 'facturations:facture_list' %}"
+         class="sidebar-link {% if current_ns == 'facturations' and 'facture' in current_url %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <span>Factures</span>
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- VALIDATION FACTURES — Directeur -->
+    {% if request.user.is_directeur %}
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Validation</span>
+      <a href="{% url 'facturations:facture_list' %}"
+         class="sidebar-link {% if current_ns == 'facturations' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <span>Factures</span>
+        {% if nb_soumises %}<span class="sidebar-badge sidebar-badge-danger">{{ nb_soumises }}</span>{% endif %}
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- DIRECTION — Directeur + Admin avec liens actifs -->
+    {% if request.user.is_directeur or request.user.is_administrateur %}
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Direction</span>
+      <a href="{% url 'reporting:dashboard' %}"
+         class="sidebar-link {% if current_ns == 'reporting' and current_url == 'dashboard' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <span>Finances & CA</span>
+      </a>
+      <a href="{% url 'reporting:ca_par_agent' %}"
+         class="sidebar-link {% if current_ns == 'reporting' and current_url == 'ca_par_agent' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>CA par agent</span>
+      </a>
+      <a href="{% url 'reporting:impayes' %}"
+         class="sidebar-link {% if current_ns == 'reporting' and current_url == 'impayes' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>Impayés</span>
+        {% if nb_impayes_sidebar %}<span class="sidebar-badge sidebar-badge-danger">{{ nb_impayes_sidebar }}</span>{% endif %}
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- ADMINISTRATION -->
+    {% if request.user.is_administrateur %}
+    <div class="sidebar-section">
+      <span class="sidebar-section-label">Administration</span>
+      <a href="{% url 'users:user_list' %}" class="sidebar-link {% if current_ns == 'users' %}sidebar-link-active{% endif %}">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>Utilisateurs</span>
+      </a>
+    </div>
+    {% endif %}
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{% url 'users:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="sidebar-logout-btn">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Déconnexion</span>
+      </button>
+    </form>
+  </div>
+
+</aside>
+{% endwith %}
+
+<script>
+  document.getElementById('sidebarClose')?.addEventListener('click', () => {
+    document.getElementById('dashWrapper').classList.remove('sidebar-open');
+  });
+</script>

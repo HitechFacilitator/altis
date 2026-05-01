@@ -1,0 +1,240 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}CA par Agent{% endblock %}
+{% block breadcrumb_root %}Finances & CA{% endblock %}
+
+{% block topbar_action %}
+<div class="reporting-topbar-actions">
+  <a href="{% url 'reporting:export_agents_csv' %}?annee={{ annee_selectionnee }}{% if mois_selectionne %}&mois={{ mois_selectionne }}{% endif %}"
+     class="topbar-btn-export">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Exporter CSV
+  </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">CA par Agent</h1>
+    <p class="dash-page-subtitle">Performance individuelle des agents de voyage</p>
+  </div>
+  <div class="reporting-header-nav">
+    <a href="{% url 'reporting:dashboard' %}" class="reporting-nav-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      Vue globale
+    </a>
+    <a href="{% url 'reporting:ca_par_agent' %}" class="reporting-nav-pill reporting-nav-pill-active">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+      </svg>
+      Par agent
+    </a>
+    <a href="{% url 'reporting:impayes' %}" class="reporting-nav-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      Impayés
+    </a>
+  </div>
+</div>
+
+<!-- ══ FILTRES PÉRIODE ═════════════════════════════════════ -->
+<div class="reporting-filters-card dash-card">
+  <div class="reporting-filters-inner">
+    <div class="reporting-filter-group">
+      <label class="reporting-filter-label">Année</label>
+      <select class="reporting-filter-select" id="filtreAnnee">
+        {% for a in annees_disponibles %}
+        <option value="{{ a }}" {% if a == annee_selectionnee %}selected{% endif %}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="reporting-filter-group">
+      <label class="reporting-filter-label">Mois</label>
+      <select class="reporting-filter-select" id="filtreMois">
+        <option value="">Toute l'année</option>
+        {% for num, nom in mois_noms.items %}
+        <option value="{{ num }}" {% if num == mois_selectionne %}selected{% endif %}>{{ nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="reporting-filter-btn" id="btnFiltrer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+      </svg>
+      Filtrer
+    </button>
+  </div>
+</div>
+
+<!-- ══ TOTAUX RÉSUMÉ ════════════════════════════════════════ -->
+<div class="reporting-kpis-grid reporting-kpis-grid-3">
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Total CA encaissé</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value" id="totalCA">
+      {{ total_ca|floatformat:0 }} <span class="reporting-kpi-devise">FCFA</span>
+    </div>
+  </div>
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Total facturé</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value" id="totalFacture">
+      {{ total_facture|floatformat:0 }} <span class="reporting-kpi-devise">FCFA</span>
+    </div>
+  </div>
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Total factures émises</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value" id="totalEmises">
+      {{ total_emises }}
+    </div>
+  </div>
+</div>
+
+<!-- ══ GRAPHIQUE COMPARATIF ════════════════════════════════ -->
+<div class="dash-card reporting-chart-card">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <path d="M3 9h18M3 15h18M9 3v18"/>
+      </svg>
+      Comparatif agents — CA encaissé
+    </h2>
+  </div>
+  <div class="reporting-chart-wrap">
+    <canvas id="chartAgents" height="260"></canvas>
+  </div>
+</div>
+
+<!-- ══ TABLEAU DÉTAILLÉ ════════════════════════════════════ -->
+<div class="dash-card dash-card-table">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Performance par agent
+    </h2>
+  </div>
+  <div class="prospects-table-wrap">
+    <table class="dash-table" id="tableAgents">
+      <thead>
+        <tr>
+          <th>Agent</th>
+          <th>Factures émises</th>
+          <th>Factures validées</th>
+          <th>Montant facturé</th>
+          <th>CA encaissé</th>
+          <th>Taux recouvrement</th>
+          <th>Clients</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyAgents">
+        {% for p in performances %}
+        <tr class="dash-table-row">
+          <td>
+            <div class="dash-table-contact">
+              <div class="dash-table-avatar">{{ p.agent_nom|first|upper }}</div>
+              <div>
+                <div class="dash-table-name">{{ p.agent_nom }}</div>
+                <div class="dash-table-sub">{{ p.agent_email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="reporting-count-badge">{{ p.nb_factures_emises }}</span>
+          </td>
+          <td>
+            <span class="reporting-count-badge reporting-count-badge-green">{{ p.nb_factures_validees }}</span>
+          </td>
+          <td>
+            <span class="dash-amount">{{ p.montant_facture|floatformat:0 }} FCFA</span>
+          </td>
+          <td>
+            <span class="dash-amount reporting-ca-value">{{ p.ca_encaisse|floatformat:0 }} FCFA</span>
+          </td>
+          <td>
+            <div class="reporting-taux-wrap">
+              <div class="reporting-mini-bar">
+                <div class="reporting-mini-bar-fill {% if p.taux_recouvrement >= 80 %}reporting-mini-bar-green{% elif p.taux_recouvrement >= 50 %}reporting-mini-bar-orange{% else %}reporting-mini-bar-red{% endif %}"
+                     style="width: {{ p.taux_recouvrement }}%"></div>
+              </div>
+              <span class="reporting-taux-val">{{ p.taux_recouvrement }}%</span>
+            </div>
+          </td>
+          <td>
+            <span class="dash-tag">{{ p.nb_clients }}</span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="dash-empty-state">
+              <div class="dash-empty-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                </svg>
+              </div>
+              <p class="dash-empty-desc">Aucun agent de voyage trouvé.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  window.PERFORMANCES_DATA = {{ performances_json|safe }};
+  window.REPORTING_URLS = {
+    agentsApi: "{% url 'reporting:api_agents' %}",
+    caParAgent: "{% url 'reporting:ca_par_agent' %}",
+    exportAgents: "{% url 'reporting:export_agents_csv' %}",
+  };
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{% static 'js/reporting/ca_par_agent.js' %}"></script>
+{% endblock %}

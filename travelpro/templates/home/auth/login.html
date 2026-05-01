@@ -1,0 +1,109 @@
+{% extends "home/auth/base_auth.html" %}
+{% load static %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block left_title %}Bon retour<br>parmi <span>nous</span>{% endblock %}
+{% block left_desc %}Connectez-vous pour accéder à votre espace de gestion TravelPro.{% endblock %}
+
+{% block form_content %}
+<h1 class="auth-form-title">Connexion</h1>
+<p class="auth-form-subtitle">Entrez vos identifiants pour accéder à votre espace</p>
+<div class="auth-divider"></div>
+
+<form method="post" action="{% url 'users:login' %}">
+  {% csrf_token %}
+
+  <!-- Email -->
+  <div class="auth-form-group">
+    <label for="email" class="auth-form-label">Adresse email</label>
+    <div class="auth-input-wrapper">
+      <span class="auth-input-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </span>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        value="{{ request.POST.email }}"
+        class="auth-input {% if error %}auth-input-error{% endif %}"
+        placeholder="votre@email.com"
+        required
+        autocomplete="email"
+      />
+    </div>
+  </div>
+
+  <!-- Mot de passe -->
+  <div class="auth-form-group">
+    <label for="password" class="auth-form-label">Mot de passe</label>
+    <div class="auth-input-wrapper">
+      <input
+        type="password"
+        id="password"
+        name="password"
+        class="auth-input {% if error %}auth-input-error{% endif %}"
+        placeholder="••••••••••"
+        required
+        autocomplete="current-password"
+      />
+      <button type="button" class="auth-input-toggle" id="toggle-password" aria-label="Afficher le mot de passe">
+        <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+    {% if error %}
+      <span class="auth-error-msg">{{ error }}</span>
+    {% endif %}
+  </div>
+
+  <!-- Remember + Forgot -->
+  <div class="auth-row">
+    <label class="auth-checkbox-label">
+      <input type="checkbox" name="remember_me" class="auth-checkbox" />
+      Se souvenir de moi
+    </label>
+    <a href="{% url 'users:password_reset' %}" class="auth-link" style="font-size:0.8125rem;">
+      Mot de passe oublié ?
+    </a>
+  </div>
+
+  <button type="submit" class="auth-btn-submit">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+      <polyline points="10 17 15 12 10 7"/>
+      <line x1="15" y1="12" x2="3" y2="12"/>
+    </svg>
+    Se connecter
+  </button>
+</form>
+
+<p class="auth-footer-text">
+  Pas encore de compte ?
+  <a href="{% url 'users:register' %}" class="auth-link">S'inscrire</a>
+</p>
+<p class="auth-footer-text" style="margin-top:0.5rem;">
+  <a href="{% url 'users:home' %}" class="auth-link" style="font-size:0.8rem;color:var(--color-text-light);">
+    ← Retour à l'accueil
+  </a>
+</p>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const btn = document.getElementById('toggle-password');
+  const pwd = document.getElementById('password');
+  if (btn && pwd) {
+    btn.addEventListener('click', () => {
+      const isText = pwd.type === 'text';
+      pwd.type = isText ? 'password' : 'text';
+      btn.querySelector('svg').style.opacity = isText ? '1' : '0.5';
+    });
+  }
+</script>
+{% endblock %}

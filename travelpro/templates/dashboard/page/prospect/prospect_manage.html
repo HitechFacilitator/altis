@@ -1,0 +1,729 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Prospects{% endblock %}
+
+{% block breadcrumb_root %}Prospects{% endblock %}
+
+{% block topbar_action %}
+<button class="topbar-btn-primary" id="btnOuvrirCreer">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+  Nouveau prospect
+</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════
+     EN-TÊTE PAGE
+══════════════════════════════════════ -->
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">Prospects</h1>
+    <p class="dash-page-subtitle">
+      {{ total }} prospect{% if total > 1 %}s{% endif %} au total
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     FILTRES
+══════════════════════════════════════ -->
+<div class="dash-filters">
+  <div class="dash-filters-form">
+    <!-- Recherche -->
+    <div class="dash-search-wrap">
+      <svg class="dash-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        class="dash-search-input"
+        id="searchInput"
+        placeholder="Rechercher un prospect…"
+        value="{{ search }}"
+        autocomplete="off"
+      />
+      {% if search %}
+      <a href="{% url 'prospects:list' %}{% if statut_filtre %}?statut={{ statut_filtre }}{% endif %}" class="dash-search-clear">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </a>
+      {% endif %}
+    </div>
+
+    <!-- Filtres statut -->
+    <div class="dash-filter-pills">
+      <a href="{% url 'prospects:list' %}{% if search %}?q={{ search }}{% endif %}"
+         class="dash-pill {% if not statut_filtre %}dash-pill-active{% endif %}">
+        Tous
+        <span class="dash-pill-count">{{ total }}</span>
+      </a>
+      {% for val, label in statut_choices %}
+      <a href="{% url 'prospects:list' %}?statut={{ val }}{% if search %}&q={{ search }}{% endif %}"
+         class="dash-pill {% if statut_filtre == val %}dash-pill-active{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TABLEAU PROSPECTS
+══════════════════════════════════════ -->
+<div class="dash-card dash-card-table">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Liste des prospects
+    </h2>
+    <span class="dash-date">{{ page_obj.start_index }}–{{ page_obj.end_index }} sur {{ total }}</span>
+  </div>
+
+  {% if prospects %}
+  <div class="prospects-table-wrap">
+    <table class="dash-table" id="prospectsTable">
+      <thead>
+        <tr>
+          <th>Prospect</th>
+          <th>Origine</th>
+          <th>Destinations</th>
+          <th>Budget</th>
+          <th>Statut</th>
+          <th>Relance</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="prospectsTableBody">
+        {% for p in prospects %}
+        <tr class="dash-table-row" id="row-{{ p.id }}" data-id="{{ p.id }}">
+          <td>
+            <div class="dash-table-contact">
+              <div class="dash-table-avatar">{{ p.nom_complet|first|upper }}</div>
+              <div>
+                <div class="dash-table-name">{{ p.nom_complet }}</div>
+                <div class="dash-table-sub">{{ p.email }}</div>
+                {% if p.telephone %}
+                <div class="dash-table-sub">{{ p.telephone }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="dash-tag">{{ p.get_origine_display }}</span>
+          </td>
+          <td>
+            <span class="dash-date">{{ p.destinations|default:"—"|truncatechars:30 }}</span>
+          </td>
+          <td>
+            {% if p.budget_estime %}
+            <span class="dash-amount">{{ p.budget_estime|floatformat:0 }} €</span>
+            {% else %}
+            <span class="dash-empty-val">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="prospect-badge prospect-badge-{{ p.statut }}">
+              {{ p.get_statut_display }}
+            </span>
+          </td>
+          <td>
+            {% if p.date_relance %}
+            <span class="{% if p.relance_en_retard %}dash-date-retard{% else %}dash-date{% endif %}">
+              {% if p.relance_en_retard %}
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              </svg>
+              {% endif %}
+              {{ p.date_relance|date:"d/m/Y" }}
+            </span>
+            {% else %}
+            <span class="dash-empty-val">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="dash-actions">
+              <button class="dash-action-btn dash-action-view btn-voir-detail"
+                      data-id="{{ p.id }}"
+                      title="Voir le détail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              <button class="dash-action-btn dash-action-edit btn-editer"
+                      data-id="{{ p.id }}"
+                      title="Modifier">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              {% if p.statut != 'converti' %}
+              <button class="dash-action-btn dash-action-convert btn-convertir"
+                      data-id="{{ p.id }}"
+                      data-nom="{{ p.nom_complet }}"
+                      data-email="{{ p.email }}"
+                      data-telephone="{{ p.telephone }}"
+                      data-destinations="{{ p.destinations }}"
+                      title="Convertir en client">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              {% endif %}
+              <button class="dash-action-btn dash-action-delete btn-supprimer"
+                      data-id="{{ p.id }}"
+                      data-nom="{{ p.nom_complet }}"
+                      title="Archiver">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <path d="M10 11v6"/><path d="M14 11v6"/>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="dash-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}"
+       class="dash-page-btn">← Précédent</a>
+    {% endif %}
+    <span class="dash-page-info">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}"
+       class="dash-page-btn">Suivant →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <!-- État vide -->
+  <div class="dash-empty-state">
+    <div class="dash-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+    <h3 class="dash-empty-title">Aucun prospect trouvé</h3>
+    <p class="dash-empty-desc">
+      {% if search or statut_filtre %}
+        Aucun résultat pour vos critères de recherche.
+      {% else %}
+        Commencez par créer votre premier prospect.
+      {% endif %}
+    </p>
+    {% if not search and not statut_filtre %}
+    <button class="dash-empty-cta" id="btnOuvrirCreerEmpty">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Créer un prospect
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — CRÉER UN PROSPECT
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalCreer">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Nouveau prospect</div>
+        <div class="modal-subtitle">Renseigner les informations du prospect</div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-nom">Nom complet <span class="modal-required">*</span></label>
+          <input type="text" class="modal-input" id="creer-nom" name="nom_complet" placeholder="Jean Dupont" autocomplete="off"/>
+          <span class="modal-field-error hidden" id="err-creer-nom"></span>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-email">Email <span class="modal-required">*</span></label>
+          <input type="email" class="modal-input" id="creer-email" name="email" placeholder="jean@exemple.com" autocomplete="off"/>
+          <span class="modal-field-error hidden" id="err-creer-email"></span>
+        </div>
+      </div>
+
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-telephone">Téléphone</label>
+          <input type="tel" class="modal-input" id="creer-telephone" name="telephone" placeholder="+33 6 00 00 00 00"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-origine">Origine</label>
+          <select class="modal-select" id="creer-origine" name="origine">
+            {% for val, label in origine_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-destinations">Destinations souhaitées</label>
+          <input type="text" class="modal-input" id="creer-destinations" name="destinations" placeholder="Paris, Rome, Tokyo…"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-budget">Budget estimé (€)</label>
+          <input type="number" class="modal-input" id="creer-budget" name="budget_estime" placeholder="1500" min="0" step="100"/>
+        </div>
+      </div>
+
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-statut">Statut</label>
+          <select class="modal-select" id="creer-statut" name="statut">
+            {% for val, label in statut_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-date-relance">Date de relance</label>
+          <input type="date" class="modal-input" id="creer-date-relance" name="date_relance"/>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label" for="creer-notes">Notes initiales</label>
+        <textarea class="modal-textarea" id="creer-notes" name="notes_initiales" placeholder="Informations complémentaires…" rows="3"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerCreer">Annuler</button>
+      <button class="modal-btn-primary" id="btnSauvegarderCreer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Créer le prospect
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — MODIFIER UN PROSPECT
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalModifier">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Modifier le prospect</div>
+        <div class="modal-subtitle" id="modifier-subtitle">Mise à jour des informations</div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body" id="modifier-body">
+      <div class="modal-loading" id="modifier-loading">Chargement…</div>
+
+      <div id="modifier-form" class="hidden">
+        <input type="hidden" id="modifier-id"/>
+
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-nom">Nom complet <span class="modal-required">*</span></label>
+            <input type="text" class="modal-input" id="modifier-nom" name="nom_complet" autocomplete="off"/>
+            <span class="modal-field-error hidden" id="err-modifier-nom"></span>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-email">Email <span class="modal-required">*</span></label>
+            <input type="email" class="modal-input" id="modifier-email" name="email" autocomplete="off"/>
+            <span class="modal-field-error hidden" id="err-modifier-email"></span>
+          </div>
+        </div>
+
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-telephone">Téléphone</label>
+            <input type="tel" class="modal-input" id="modifier-telephone" name="telephone"/>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-origine">Origine</label>
+            <select class="modal-select" id="modifier-origine" name="origine">
+              {% for val, label in origine_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-destinations">Destinations</label>
+            <input type="text" class="modal-input" id="modifier-destinations" name="destinations"/>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-budget">Budget estimé (€)</label>
+            <input type="number" class="modal-input" id="modifier-budget" name="budget_estime" min="0" step="100"/>
+          </div>
+        </div>
+
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-statut">Statut</label>
+            <select class="modal-select" id="modifier-statut" name="statut">
+              {% for val, label in statut_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-date-relance">Date de relance</label>
+            <input type="date" class="modal-input" id="modifier-date-relance" name="date_relance"/>
+          </div>
+        </div>
+
+        <div class="modal-field">
+          <label class="modal-label" for="modifier-notes">Notes initiales</label>
+          <textarea class="modal-textarea" id="modifier-notes" name="notes_initiales" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-error hidden" id="modifier-error"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerModifier">Annuler</button>
+      <button class="modal-btn-primary modal-btn-orange" id="btnSauvegarderModifier">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — DÉTAIL / JOURNAL
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalDetail">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-xl">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title" id="detail-titre">Fiche prospect</div>
+        <div class="modal-subtitle" id="detail-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body" id="detail-body">
+      <div class="modal-loading" id="detail-loading">Chargement…</div>
+
+      <div id="detail-content" class="hidden">
+        <!-- Informations principales -->
+        <div class="modal-detail-grid">
+          <div class="modal-detail-left">
+            <div class="modal-detail-avatar" id="detail-avatar"></div>
+            <div class="modal-detail-name" id="detail-nom"></div>
+            <div id="detail-statut-badge"></div>
+            <div class="modal-detail-actions">
+              <button class="dash-action-btn dash-action-edit btn-editer-depuis-detail" title="Modifier">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-detail-fields">
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Email</span>
+              <a class="modal-field-value modal-field-link" id="detail-email" href="#"></a>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Téléphone</span>
+              <span class="modal-field-value" id="detail-telephone"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Origine</span>
+              <span class="modal-field-value" id="detail-origine"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Budget estimé</span>
+              <span class="modal-field-value" id="detail-budget"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Date de relance</span>
+              <span class="modal-field-value" id="detail-relance"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Créé le</span>
+              <span class="modal-field-value" id="detail-created"></span>
+            </div>
+            <div class="modal-detail-field modal-detail-field-full">
+              <span class="modal-field-label">Destinations</span>
+              <span class="modal-field-value" id="detail-destinations"></span>
+            </div>
+            <div class="modal-detail-field modal-detail-field-full">
+              <span class="modal-field-label">Notes initiales</span>
+              <span class="modal-field-value" id="detail-notes-initiales"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Journal d'activité -->
+        <div class="modal-journal">
+          <div class="modal-journal-title">Journal d'activité</div>
+
+          <div class="modal-journal-entries" id="journal-entries">
+            <div class="modal-journal-empty">Aucune note pour l'instant.</div>
+          </div>
+
+          <!-- Formulaire ajout note -->
+          <div class="modal-note-form">
+            <div class="modal-note-row">
+              <select class="modal-note-select" id="note-type-action">
+                {% for val, label in type_action_choices %}
+                <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+              <textarea class="modal-note-textarea" id="note-contenu"
+                        placeholder="Ajouter une note…" rows="2"></textarea>
+            </div>
+            <div class="modal-note-actions">
+              <button class="modal-note-submit" id="btnAjouterNote">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Ajouter la note
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-error hidden" id="detail-error"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — CONFIRMER SUPPRESSION
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalSupprimer">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-red">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Archiver le prospect</div>
+        <div class="modal-subtitle">Cette action est réversible</div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-confirm-icon modal-confirm-icon-red">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <p class="modal-confirm-text">
+        Voulez-vous archiver le prospect <strong id="supprimer-nom"></strong> ?
+        Il ne sera plus visible dans la liste.
+      </p>
+      <input type="hidden" id="supprimer-id"/>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerSupprimer">Annuler</button>
+      <button class="modal-btn-danger" id="btnConfirmerSupprimer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        </svg>
+        Archiver
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — CONVERTIR EN CLIENT
+     (formulaire complet selon cahier des charges)
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalConvertir">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Convertir en client</div>
+        <div class="modal-subtitle" id="convertir-subtitle">Compléter les informations du client</div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <input type="hidden" id="convertir-id"/>
+
+      <!-- Récapitulatif du prospect -->
+      <div class="modal-confirm-text" id="convertir-recap">
+        Le prospect <strong id="convertir-nom"></strong> va être converti en client.
+        Veuillez compléter les informations manquantes.
+      </div>
+
+      <!-- Assignation de l'agent — champ principal du flow -->
+      <div class="modal-field" id="convertir-field-agent">
+        <label class="modal-label" for="convertir-agent">
+          Agent de voyage assigné <span class="modal-required">*</span>
+        </label>
+        <select class="modal-select" id="convertir-agent" name="agent_id">
+          <option value="">— Sélectionner un agent —</option>
+          {% for agent in agents %}
+          <option value="{{ agent.id }}">{{ agent.get_full_name }}</option>
+          {% endfor %}
+        </select>
+        <span class="modal-field-error hidden" id="err-convertir-agent_id"></span>
+      </div>
+
+      <!-- Informations complémentaires -->
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="convertir-naissance">Date de naissance</label>
+          <input type="date" class="modal-input" id="convertir-naissance" name="date_naissance"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="convertir-passeport">N° Passeport / CNI</label>
+          <input type="text" class="modal-input" id="convertir-passeport" name="num_passeport" placeholder="AB123456"/>
+        </div>
+      </div>
+
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="convertir-expiration">Expiration passeport</label>
+          <input type="date" class="modal-input" id="convertir-expiration" name="expiration_passeport"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="convertir-adresse">Adresse postale</label>
+          <input type="text" class="modal-input" id="convertir-adresse" name="adresse" placeholder="Adresse complète…"/>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label" for="convertir-preferences">Préférences de voyage</label>
+        <textarea class="modal-textarea" id="convertir-preferences" name="preferences_voyage"
+                  placeholder="Destinations, type d'hébergement, budget…" rows="2"></textarea>
+      </div>
+
+      <div class="modal-error hidden" id="convertir-error"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerConvertir">Annuler</button>
+      <button class="modal-btn-primary" id="btnConfirmerConvertir">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Convertir en client
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<!-- URLs Django pour JavaScript -->
+<script>
+  window.PROSPECTS_URLS = {
+    create:   "{% url 'prospects:create' %}",
+    list:     "{% url 'prospects:list' %}",
+    detail:   function(id) { return "/prospects/" + id + "/detail/"; },
+    update:   function(id) { return "/prospects/" + id + "/modifier/"; },
+    delete:   function(id) { return "/prospects/" + id + "/supprimer/"; },
+    addNote:  function(id) { return "/prospects/" + id + "/ajouter-note/"; },
+    convert:  function(id) { return "/prospects/" + id + "/convertir/"; },
+  };
+</script>
+<script src="{% static 'js/prospects/prospect_manager.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,549 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Devis{% endblock %}
+{% block breadcrumb_root %}Devis{% endblock %}
+
+{% block topbar_action %}
+{% if request.user.is_agent_voyage or request.user.is_administrateur %}
+<button class="topbar-btn-primary" id="btnOuvrirCreer">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+  Nouveau devis
+</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">Devis</h1>
+    <p class="dash-page-subtitle">{{ total }} devis au total</p>
+  </div>
+</div>
+
+<!-- FILTRES -->
+<div class="dash-filters">
+  <div class="dash-filters-form">
+    <div class="dash-search-wrap">
+      <svg class="dash-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" class="dash-search-input" id="searchInput"
+             placeholder="Rechercher un devis…" value="{{ search }}" autocomplete="off"/>
+      {% if search %}
+      <a href="{% url 'facturations:devis_list' %}{% if statut_filtre %}?statut={{ statut_filtre }}{% endif %}" class="dash-search-clear">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </a>
+      {% endif %}
+    </div>
+    <div class="dash-filter-pills">
+      <a href="{% url 'facturations:devis_list' %}{% if search %}?q={{ search }}{% endif %}"
+         class="dash-pill {% if not statut_filtre %}dash-pill-active{% endif %}">
+        Tous <span class="dash-pill-count">{{ total }}</span>
+      </a>
+      {% for val, label in statut_choices %}
+      <a href="{% url 'facturations:devis_list' %}?statut={{ val }}{% if search %}&q={{ search }}{% endif %}"
+         class="dash-pill {% if statut_filtre == val %}dash-pill-active{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- TABLEAU DEVIS -->
+<div class="dash-card dash-card-table">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      Liste des devis
+    </h2>
+    <span class="dash-date">{{ page_obj.start_index }}–{{ page_obj.end_index }} sur {{ total }}</span>
+  </div>
+
+  {% if devis_list %}
+  <div class="prospects-table-wrap">
+    <table class="dash-table" id="devisTable">
+      <thead>
+        <tr>
+          <th>Numéro</th>
+          <th>Client</th>
+          <th>Destination</th>
+          <th>Montant TTC</th>
+          <th>Validité</th>
+          <th>Statut</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="devisTableBody">
+        {% for d in devis_list %}
+        <tr class="dash-table-row" id="row-{{ d.id }}" data-id="{{ d.id }}">
+          <td>
+            <span class="fact-numero">{{ d.numero }}</span>
+          </td>
+          <td>
+            <div class="dash-table-contact">
+              <div class="dash-table-avatar">{{ d.client.nom_complet|first|upper }}</div>
+              <div>
+                <div class="dash-table-name">{{ d.client.nom_complet }}</div>
+                <div class="dash-table-sub">{{ d.agent.get_full_name }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="dash-date">{{ d.destination|truncatechars:28 }}</span>
+          </td>
+          <td>
+            <span class="dash-amount">{{ d.montant_ttc|floatformat:0 }} {{ d.devise }}</span>
+          </td>
+          <td>
+            {% if d.est_expire %}
+            <span class="dash-date-retard">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              </svg>
+              {{ d.date_validite|date:"d/m/Y" }}
+            </span>
+            {% else %}
+            <span class="dash-date">{{ d.date_validite|date:"d/m/Y" }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="fact-badge fact-badge-{{ d.statut }}">{{ d.get_statut_display }}</span>
+          </td>
+          <td>
+            <div class="dash-actions">
+              <button class="dash-action-btn dash-action-view btn-voir-devis"
+                      data-id="{{ d.id }}" title="Voir le détail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              {% if request.user.is_agent_voyage or request.user.is_administrateur %}
+              {% if d.statut == 'brouillon' %}
+              <button class="dash-action-btn dash-action-edit btn-editer-devis"
+                      data-id="{{ d.id }}" title="Modifier">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button class="dash-action-btn dash-action-convert btn-accepter-devis"
+                      data-id="{{ d.id }}" data-numero="{{ d.numero }}" title="Marquer accepté">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              <button class="dash-action-btn dash-action-delete btn-refuser-devis"
+                      data-id="{{ d.id }}" data-numero="{{ d.numero }}" title="Marquer refusé">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+              {% endif %}
+             
+              {% if d.statut == 'accepte' and not d.est_converti %}
+              <button class="dash-action-btn fact-btn-convert btn-convertir-devis"
+                      data-id="{{ d.id }}" data-numero="{{ d.numero }}" title="Convertir en facture">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="12" y1="18" x2="12" y2="12"/>
+                  <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+              </button>
+              {% endif %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="dash-pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}" class="dash-page-btn">← Précédent</a>
+    {% endif %}
+    <span class="dash-page-info">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}" class="dash-page-btn">Suivant →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="dash-empty-state">
+    <div class="dash-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+    </div>
+    <h3 class="dash-empty-title">Aucun devis trouvé</h3>
+    <p class="dash-empty-desc">
+      {% if search or statut_filtre %}Aucun résultat pour vos critères.
+      {% else %}Créez votre premier devis.{% endif %}
+    </p>
+    {% if not search and not statut_filtre and request.user.is_agent_voyage %}
+    <button class="dash-empty-cta" id="btnOuvrirCreerEmpty">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Créer un devis
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — CRÉER UN DEVIS
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalCreer">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Nouveau devis</div>
+        <div class="modal-subtitle">Créer une proposition commerciale</div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-client">Client <span class="modal-required">*</span></label>
+          <select class="modal-select" id="creer-client" name="client_id">
+            <option value="">— Sélectionner un client —</option>
+            {% for c in clients %}
+            <option value="{{ c.id }}">{{ c.nom_complet }}</option>
+            {% endfor %}
+          </select>
+          <span class="modal-field-error hidden" id="err-creer-client"></span>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-destination">Destination <span class="modal-required">*</span></label>
+          <input type="text" class="modal-input" id="creer-destination" name="destination" placeholder="Paris, Tokyo…" autocomplete="off"/>
+          <span class="modal-field-error hidden" id="err-creer-destination"></span>
+        </div>
+      </div>
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-date-depart">Date de départ <span class="modal-required">*</span></label>
+          <input type="date" class="modal-input" id="creer-date-depart" name="date_depart"/>
+          <span class="modal-field-error hidden" id="err-creer-date-depart"></span>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-date-retour">Date de retour <span class="modal-required">*</span></label>
+          <input type="date" class="modal-input" id="creer-date-retour" name="date_retour"/>
+        </div>
+      </div>
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-voyageurs">Nb. voyageurs</label>
+          <input type="number" class="modal-input" id="creer-voyageurs" name="nb_voyageurs" value="1" min="1"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-date-validite">Validité du devis <span class="modal-required">*</span></label>
+          <input type="date" class="modal-input" id="creer-date-validite" name="date_validite"/>
+          <span class="modal-field-error hidden" id="err-creer-date-validite"></span>
+        </div>
+      </div>
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-montant-ht">Montant HT <span class="modal-required">*</span></label>
+          <input type="number" class="modal-input" id="creer-montant-ht" name="montant_ht" placeholder="150000" min="0" step="100"/>
+          <span class="modal-field-error hidden" id="err-creer-montant-ht"></span>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="creer-taux-tva">Taux TVA (%)</label>
+          <input type="number" class="modal-input" id="creer-taux-tva" name="taux_tva" value="0" min="0" max="100" step="0.01"/>
+        </div>
+      </div>
+      <div class="modal-row-2">
+        <div class="modal-field">
+          <label class="modal-label" for="creer-devise">Devise</label>
+          <input type="text" class="modal-input" id="creer-devise" name="devise" value="{{ devise_defaut }}"/>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Montant TTC (calculé)</label>
+          <div class="fact-ttc-preview" id="creer-ttc-preview">—</div>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="creer-prestations">Prestations incluses</label>
+        <textarea class="modal-textarea" id="creer-prestations" name="prestations" rows="3"
+                  placeholder="Vol, hôtel, transferts, visa…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerCreer">Annuler</button>
+      <button class="modal-btn-primary" id="btnSauvegarderCreer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Créer le devis
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — DÉTAIL DEVIS
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalDetail">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-xl">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title" id="detail-titre">Fiche devis</div>
+        <div class="modal-subtitle" id="detail-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detail-body">
+      <div class="modal-loading" id="detail-loading">Chargement…</div>
+      <div id="detail-content" class="hidden">
+        <div class="modal-detail-grid">
+          <div class="modal-detail-left">
+            <div class="modal-detail-avatar fact-avatar-doc">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <div class="modal-detail-name" id="detail-numero"></div>
+            <div id="detail-statut-badge"></div>
+          </div>
+          <div class="modal-detail-fields">
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Client</span>
+              <span class="modal-field-value" id="detail-client"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Agent</span>
+              <span class="modal-field-value" id="detail-agent"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Destination</span>
+              <span class="modal-field-value" id="detail-destination"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Voyageurs</span>
+              <span class="modal-field-value" id="detail-voyageurs"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Départ → Retour</span>
+              <span class="modal-field-value" id="detail-dates"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Validité</span>
+              <span class="modal-field-value" id="detail-validite"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">Montant HT</span>
+              <span class="modal-field-value" id="detail-ht"></span>
+            </div>
+            <div class="modal-detail-field">
+              <span class="modal-field-label">TVA</span>
+              <span class="modal-field-value" id="detail-tva"></span>
+            </div>
+            <div class="modal-detail-field modal-detail-field-full">
+              <span class="modal-field-label">Montant TTC</span>
+              <span class="modal-field-value fact-ttc-value" id="detail-ttc"></span>
+            </div>
+            <div class="modal-detail-field modal-detail-field-full">
+              <span class="modal-field-label">Prestations</span>
+              <span class="modal-field-value" id="detail-prestations"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-error hidden" id="detail-error"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — MODIFIER UN DEVIS
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalModifier">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-lg">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Modifier le devis</div>
+        <div class="modal-subtitle" id="modifier-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-loading" id="modifier-loading">Chargement…</div>
+      <div id="modifier-form" class="hidden">
+        <input type="hidden" id="modifier-id"/>
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-destination">Destination</label>
+            <input type="text" class="modal-input" id="modifier-destination" name="destination"/>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-voyageurs">Nb. voyageurs</label>
+            <input type="number" class="modal-input" id="modifier-voyageurs" name="nb_voyageurs" min="1"/>
+          </div>
+        </div>
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-date-depart">Date de départ</label>
+            <input type="date" class="modal-input" id="modifier-date-depart" name="date_depart"/>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-date-retour">Date de retour</label>
+            <input type="date" class="modal-input" id="modifier-date-retour" name="date_retour"/>
+          </div>
+        </div>
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-montant-ht">Montant HT</label>
+            <input type="number" class="modal-input" id="modifier-montant-ht" name="montant_ht" min="0" step="100"/>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-taux-tva">Taux TVA (%)</label>
+            <input type="number" class="modal-input" id="modifier-taux-tva" name="taux_tva" min="0" max="100" step="0.01"/>
+          </div>
+        </div>
+        <div class="modal-row-2">
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-date-validite">Validité</label>
+            <input type="date" class="modal-input" id="modifier-date-validite" name="date_validite"/>
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="modifier-devise">Devise</label>
+            <input type="text" class="modal-input" id="modifier-devise" name="devise"/>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label" for="modifier-prestations">Prestations</label>
+          <textarea class="modal-textarea" id="modifier-prestations" name="prestations" rows="3"></textarea>
+        </div>
+        <div class="modal-error hidden" id="modifier-error"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerModifier">Annuler</button>
+      <button class="modal-btn-primary modal-btn-orange" id="btnSauvegarderModifier">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL — CONVERTIR EN FACTURE
+══════════════════════════════════════ -->
+<div class="modal-wrap" id="modalConvertir">
+  <div class="modal-overlay"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <div class="modal-header-icon modal-header-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title">Convertir en facture</div>
+        <div class="modal-subtitle" id="convertir-subtitle"></div>
+      </div>
+      <button class="modal-close" aria-label="Fermer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="convertir-id"/>
+      <div class="modal-field">
+        <label class="modal-label" for="convertir-echeance">Date d'échéance <span class="modal-required">*</span></label>
+        <input type="date" class="modal-input" id="convertir-echeance" name="date_echeance"/>
+        <span class="modal-field-error hidden" id="err-convertir-echeance"></span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" id="btnAnnulerConvertir">Annuler</button>
+      <button class="modal-btn-primary" id="btnConfirmerConvertir">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Convertir
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.DEVIS_URLS = {
+    list:       "{% url 'facturations:devis_list' %}",
+    create:     "{% url 'facturations:devis_create' %}",
+    detail:     function(id) { return "/facturation/devis/" + id + "/detail/"; },
+    update:     function(id) { return "/facturation/devis/" + id + "/modifier/"; },
+    accepter:   function(id) { return "/facturation/devis/" + id + "/accepter/"; },
+    refuser:    function(id) { return "/facturation/devis/" + id + "/refuser/"; },
+    convertir:  function(id) { return "/facturation/devis/" + id + "/convertir-facture/"; },
+    factureList:"{% url 'facturations:facture_list' %}",
+  };
+</script>
+<script src="{% static 'js/facturation/devis_manager.js' %}"></script>
+{% endblock %}

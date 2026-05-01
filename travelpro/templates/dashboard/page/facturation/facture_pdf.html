@@ -1,0 +1,517 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Facture {{ facture.numero }}</title>
+  <style>
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page {
+      size: A4;
+      margin: 1.5cm 1.8cm;
+      @bottom-right {
+        content: "Page " counter(page) " / " counter(pages);
+        font-family: 'DM Sans', Arial, sans-serif;
+        font-size: 8pt;
+        color: #8a99b0;
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', Arial, Helvetica, sans-serif;
+      font-size: 9pt;
+      color: #1a2340;
+      background: #ffffff;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════════════
+       VARIABLES COULEURS
+    ═══════════════════════════════════════════ */
+    /* primary: #1B3A7A | accent: #00A651 | gray: #8a99b0 | light: #eef2f7 */
+
+    /* ═══════════════════════════════════════════
+       EN-TÊTE
+    ═══════════════════════════════════════════ */
+    .pdf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24pt;
+      padding-bottom: 16pt;
+      border-bottom: 2pt solid #1B3A7A;
+    }
+
+    .pdf-agence-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 12pt;
+    }
+
+    .pdf-logo {
+      height: 40pt;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .pdf-agence-nom {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1B3A7A;
+      margin-bottom: 3pt;
+    }
+
+    .pdf-agence-info {
+      font-size: 7.5pt;
+      color: #5a6a84;
+      line-height: 1.6;
+    }
+
+    .pdf-ref-block {
+      text-align: right;
+    }
+
+    .pdf-label-facture {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #1B3A7A;
+      letter-spacing: 2pt;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4pt;
+    }
+
+    .pdf-numero {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1B3A7A;
+      display: block;
+      margin-bottom: 8pt;
+    }
+
+    .pdf-meta-line {
+      font-size: 7.5pt;
+      color: #5a6a84;
+      display: block;
+      margin-bottom: 2pt;
+    }
+
+    .pdf-meta-line strong {
+      color: #1a2340;
+    }
+
+    .pdf-statut-badge {
+      display: inline-block;
+      margin-top: 8pt;
+      font-size: 7pt;
+      font-weight: 700;
+      padding: 3pt 9pt;
+      border-radius: 20pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+    }
+
+    .pdf-statut-validee { background-color: #d4f7e7; color: #007a3d; }
+    .pdf-statut-payee   { background-color: #dce8f8; color: #1b3a7a; }
+
+    /* ═══════════════════════════════════════════
+       PARTIES (CLIENT / AGENT)
+    ═══════════════════════════════════════════ */
+    .pdf-parties {
+      display: flex;
+      gap: 24pt;
+      margin-bottom: 22pt;
+    }
+
+    .pdf-partie {
+      flex: 1;
+      background-color: #f8faff;
+      border-radius: 6pt;
+      padding: 12pt 14pt;
+      border-left: 3pt solid #1B3A7A;
+    }
+
+    .pdf-partie-titre {
+      font-size: 6.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8pt;
+      color: #8a99b0;
+      margin-bottom: 5pt;
+    }
+
+    .pdf-partie-nom {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1a2340;
+      margin-bottom: 3pt;
+    }
+
+    .pdf-partie-info {
+      font-size: 7.5pt;
+      color: #5a6a84;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION TITRE
+    ═══════════════════════════════════════════ */
+    .pdf-section-titre {
+      font-size: 7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8pt;
+      color: #8a99b0;
+      margin-bottom: 6pt;
+      padding-bottom: 4pt;
+      border-bottom: 1pt solid #eef2f7;
+    }
+
+    /* ═══════════════════════════════════════════
+       TABLEAU PRESTATIONS
+    ═══════════════════════════════════════════ */
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16pt;
+      font-size: 8.5pt;
+    }
+
+    .pdf-table thead tr {
+      background-color: #1B3A7A;
+    }
+
+    .pdf-table th {
+      padding: 7pt 9pt;
+      font-size: 7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    .pdf-table th.text-right,
+    .pdf-table td.text-right {
+      text-align: right;
+    }
+
+    .pdf-table td {
+      padding: 8pt 9pt;
+      border-bottom: 1pt solid #eef2f7;
+      color: #1a2340;
+    }
+
+    .pdf-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pdf-table tbody tr:nth-child(even) td {
+      background-color: #f8faff;
+    }
+
+    /* ═══════════════════════════════════════════
+       PRESTATIONS INCLUSES
+    ═══════════════════════════════════════════ */
+    .pdf-prestations-block {
+      background-color: #f8faff;
+      border-left: 3pt solid #00A651;
+      border-radius: 0 4pt 4pt 0;
+      padding: 9pt 12pt;
+      margin-bottom: 18pt;
+    }
+
+    .pdf-prestations-titre {
+      font-size: 6.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8pt;
+      color: #8a99b0;
+      margin-bottom: 4pt;
+    }
+
+    .pdf-prestations-body {
+      font-size: 8pt;
+      color: #5a6a84;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    /* ═══════════════════════════════════════════
+       RÉCAPITULATIF MONTANTS
+    ═══════════════════════════════════════════ */
+    .pdf-totaux-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 22pt;
+    }
+
+    .pdf-totaux {
+      width: 220pt;
+      border: 1pt solid #eef2f7;
+      border-radius: 6pt;
+      overflow: hidden;
+    }
+
+    .pdf-total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6pt 11pt;
+      border-bottom: 1pt solid #eef2f7;
+    }
+
+    .pdf-total-line:last-child {
+      border-bottom: none;
+    }
+
+    .pdf-total-label {
+      font-size: 8pt;
+      color: #5a6a84;
+      font-weight: 500;
+    }
+
+    .pdf-total-val {
+      font-size: 8pt;
+      font-weight: 600;
+      color: #1a2340;
+    }
+
+    .pdf-total-ttc {
+      background-color: #1B3A7A;
+    }
+
+    .pdf-total-ttc .pdf-total-label,
+    .pdf-total-ttc .pdf-total-val {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .pdf-total-solde .pdf-total-label,
+    .pdf-total-solde .pdf-total-val {
+      color: #00A651;
+      font-weight: 700;
+    }
+
+    .pdf-total-paye .pdf-total-val {
+      color: #5a6a84;
+    }
+
+    /* ═══════════════════════════════════════════
+       HISTORIQUE PAIEMENTS
+    ═══════════════════════════════════════════ */
+    .pdf-paiements-titre {
+      font-size: 7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8pt;
+      color: #8a99b0;
+      margin-bottom: 6pt;
+      padding-bottom: 4pt;
+      border-bottom: 1pt solid #eef2f7;
+    }
+
+    /* ═══════════════════════════════════════════
+       PIED DE PAGE
+    ═══════════════════════════════════════════ */
+    .pdf-footer {
+      margin-top: 24pt;
+      padding-top: 12pt;
+      border-top: 1pt solid #eef2f7;
+    }
+
+    .pdf-footer-mentions {
+      font-size: 7pt;
+      color: #8a99b0;
+      line-height: 1.7;
+      margin-bottom: 8pt;
+    }
+
+    .pdf-footer-generated {
+      font-size: 6.5pt;
+      color: #c0c8d4;
+      text-align: right;
+    }
+
+    /* ═══════════════════════════════════════════
+       UTILITAIRES
+    ═══════════════════════════════════════════ */
+    .page-break { page-break-before: always; }
+    .mt-8 { margin-top: 8pt; }
+    .mb-16 { margin-bottom: 16pt; }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <div class="pdf-header">
+    <div class="pdf-agence-block">
+      {% if agence and agence.logo %}
+        <img src="{{ agence.logo.url }}" alt="{{ agence.nom_commercial }}" class="pdf-logo"/>
+      {% endif %}
+      <div>
+        <div class="pdf-agence-nom">
+          {% if agence %}{{ agence.nom_commercial }}{% else %}DB Travel Agency{% endif %}
+        </div>
+        {% if agence %}
+          <div class="pdf-agence-info">{{ agence.adresse }}</div>
+          <div class="pdf-agence-info">{{ agence.telephone }} &mdash; {{ agence.email_contact }}</div>
+          {% if agence.num_rccm %}
+          <div class="pdf-agence-info">RCCM : {{ agence.num_rccm }}</div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="pdf-ref-block">
+      <span class="pdf-label-facture">Facture</span>
+      <span class="pdf-numero">{{ facture.numero }}</span>
+      <span class="pdf-meta-line"><strong>Émission :</strong> {{ facture.date_emission|date:"d/m/Y" }}</span>
+      <span class="pdf-meta-line"><strong>Échéance :</strong> {{ facture.date_echeance|date:"d/m/Y" }}</span>
+      <div>
+        <span class="pdf-statut-badge pdf-statut-{{ facture.statut }}">
+          {{ facture.get_statut_display }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENT + AGENT -->
+  <div class="pdf-parties">
+    <div class="pdf-partie">
+      <div class="pdf-partie-titre">Facturé à</div>
+      <div class="pdf-partie-nom">{{ facture.client.nom_complet }}</div>
+      <div class="pdf-partie-info">{{ facture.client.email }}</div>
+      {% if facture.client.telephone %}
+      <div class="pdf-partie-info">{{ facture.client.telephone }}</div>
+      {% endif %}
+      {% if facture.client.adresse %}
+      <div class="pdf-partie-info">{{ facture.client.adresse }}</div>
+      {% endif %}
+    </div>
+
+    <div class="pdf-partie">
+      <div class="pdf-partie-titre">Agent responsable</div>
+      <div class="pdf-partie-nom">{{ facture.agent.get_full_name }}</div>
+      <div class="pdf-partie-info">{{ facture.agent.email }}</div>
+      {% if facture.validee_par %}
+      <div class="pdf-partie-info mt-8">
+        Validée par : {{ facture.validee_par.get_full_name }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- DÉTAIL VOYAGE -->
+  <div class="pdf-section-titre">Détail de la prestation</div>
+  <table class="pdf-table">
+    <thead>
+      <tr>
+        <th>Destination</th>
+        <th>Date départ</th>
+        <th>Date retour</th>
+        <th>Voyageurs</th>
+        <th class="text-right">Montant HT</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ facture.destination }}</td>
+        <td>{{ facture.date_depart|date:"d/m/Y" }}</td>
+        <td>{{ facture.date_retour|date:"d/m/Y" }}</td>
+        <td>{{ facture.nb_voyageurs }} pers.</td>
+        <td class="text-right">{{ facture.montant_ht|floatformat:0 }} {{ facture.devise }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PRESTATIONS -->
+  {% if facture.prestations %}
+  <div class="pdf-prestations-block">
+    <div class="pdf-prestations-titre">Prestations incluses</div>
+    <div class="pdf-prestations-body">{{ facture.prestations }}</div>
+  </div>
+  {% endif %}
+
+  <!-- RÉCAPITULATIF MONTANTS -->
+  <div class="pdf-totaux-wrap">
+    <div class="pdf-totaux">
+      <div class="pdf-total-line">
+        <span class="pdf-total-label">Montant HT</span>
+        <span class="pdf-total-val">{{ facture.montant_ht|floatformat:0 }} {{ facture.devise }}</span>
+      </div>
+      <div class="pdf-total-line">
+        <span class="pdf-total-label">TVA ({{ facture.taux_tva }} %)</span>
+        <span class="pdf-total-val">
+          {% if facture.taux_tva %}
+            {{ facture.montant_ttc|floatformat:0 }} &minus; {{ facture.montant_ht|floatformat:0 }} {{ facture.devise }}
+          {% else %}
+            0 {{ facture.devise }}
+          {% endif %}
+        </span>
+      </div>
+      <div class="pdf-total-line pdf-total-ttc">
+        <span class="pdf-total-label">TOTAL TTC</span>
+        <span class="pdf-total-val">{{ facture.montant_ttc|floatformat:0 }} {{ facture.devise }}</span>
+      </div>
+      {% if facture.montant_paye %}
+      <div class="pdf-total-line pdf-total-paye">
+        <span class="pdf-total-label">Déjà réglé</span>
+        <span class="pdf-total-val">{{ facture.montant_paye|floatformat:0 }} {{ facture.devise }}</span>
+      </div>
+      <div class="pdf-total-line pdf-total-solde">
+        <span class="pdf-total-label">Solde restant</span>
+        <span class="pdf-total-val">{{ facture.solde_restant|floatformat:0 }} {{ facture.devise }}</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- HISTORIQUE PAIEMENTS -->
+  {% if paiements %}
+  <div class="pdf-paiements-titre">Paiements reçus</div>
+  <table class="pdf-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Mode de paiement</th>
+        <th>Référence</th>
+        <th class="text-right">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in paiements %}
+      <tr>
+        <td>{{ p.date_paiement|date:"d/m/Y" }}</td>
+        <td>{{ p.get_mode_paiement_display }}</td>
+        <td>{{ p.reference|default:"—" }}</td>
+        <td class="text-right">{{ p.montant|floatformat:0 }} {{ facture.devise }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- PIED DE PAGE -->
+  <div class="pdf-footer">
+    <div class="pdf-footer-mentions">
+      {% if agence and agence.mentions_legales %}
+        {{ agence.mentions_legales }}
+      {% else %}
+        Paiement à effectuer dans les délais indiqués. Tout retard de paiement entraîne des pénalités
+        conformément aux conditions générales de vente de l'agence.
+      {% endif %}
+    </div>
+    <div class="pdf-footer-generated">
+      Document généré le {% now "d/m/Y à H:i" %} &mdash; {{ facture.numero }}
+    </div>
+  </div>
+
+</body>
+</html>

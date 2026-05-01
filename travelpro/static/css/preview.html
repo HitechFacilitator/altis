@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DB Travel Agency — Aperçu Homepage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#1B3A7A',
+        'primary-dark': '#122860',
+        'primary-light': '#2B52A8',
+        accent: '#00A651',
+        'accent-dark': '#007A3D',
+        'off-white': '#F8FAFF',
+        'gray-light': '#EEF2F7',
+        'gray-custom': '#8A99B0',
+        text: '#1A2340',
+        'text-light': '#5A6A84',
+      },
+      fontFamily: {
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
+        body: ['"DM Sans"', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: #F8FAFF; color: #1A2340; }
+  h1,h2,h3 { font-family: 'Playfair Display', Georgia, serif; }
+  html { scroll-behavior: smooth; }
+  .container-site { width: 100%; max-width: 80rem; margin-left: auto; margin-right: auto; padding-left: 2.5rem; padding-right: 2.5rem; }
+  .shadow-card { box-shadow: 0 4px 24px rgba(27,58,122,0.10); }
+  .shadow-card-hover { box-shadow: 0 12px 40px rgba(27,58,122,0.18); }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .anim-1 { animation: fadeInUp .6s ease-out both; }
+  .anim-2 { animation: fadeInUp .6s .15s ease-out both; }
+  .anim-3 { animation: fadeInUp .6s .3s ease-out both; }
+  .anim-4 { animation: fadeInUp .6s .45s ease-out both; }
+  .anim-img { animation: fadeIn .8s .3s ease-out both; }
+  .nav-link-ul::after { content:''; display:block; height:2px; width:0; background:#00A651; transition:width .3s; }
+  .nav-link-ul:hover::after { width:100%; }
+  .service-card:hover { transform:translateY(-4px); }
+  .service-card { transition: all .3s; }
+  .service-icon { transition: all .3s; }
+  .service-card:hover .service-icon { background:#00A651; }
+  .service-card:hover .icon-svg { color:#fff !important; }
+  .country-pill:hover { transform:translateY(-2px); }
+  .country-pill { transition: all .2s; }
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-thumb { background:#1B3A7A; border-radius:3px; }
+  .footer-link:hover { color:#00A651; }
+  .footer-social-btn:hover { background:#00A651; }
+  /* Hide scrollbar on mobile nav */
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════ -->
+<header id="navbar" style="position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;box-shadow:0 2px 20px rgba(27,58,122,0.12);">
+  <div class="container-site" style="display:flex;align-items:center;justify-content:space-between;height:5rem;">
+
+    <!-- Logo SVG inline (simule le vrai logo DB Travel) -->
+    <a href="#" style="display:flex;align-items:center;gap:.75rem;text-decoration:none;flex-shrink:0;">
+      <div style="width:2.75rem;height:2.75rem;border-radius:50%;background:linear-gradient(135deg,#1B3A7A,#00A651);display:flex;align-items:center;justify-content:center;">
+        <span style="color:#fff;font-weight:800;font-size:1rem;font-family:'DM Sans',sans-serif;">DB</span>
+      </div>
+      <div style="line-height:1.1;">
+        <div style="font-weight:800;color:#1B3A7A;font-size:.9rem;font-family:'DM Sans',sans-serif;letter-spacing:-.01em;">DB TRAVEL</div>
+        <div style="font-size:.65rem;color:#5A6A84;font-weight:600;letter-spacing:.08em;text-transform:uppercase;">AGENCY</div>
+      </div>
+    </a>
+
+    <!-- Menu desktop -->
+    <nav style="display:flex;align-items:center;gap:2rem;" class="hidden lg:flex">
+      <a href="#accueil"   class="nav-link-ul" style="font-size:.85rem;font-weight:500;color:#5A6A84;text-decoration:none;transition:color .2s;padding-bottom:2px;" onmouseover="this.style.color='#1B3A7A'" onmouseout="this.style.color='#5A6A84'">Accueil</a>
+      <a href="#services"  class="nav-link-ul" style="font-size:.85rem;font-weight:500;color:#5A6A84;text-decoration:none;transition:color .2s;padding-bottom:2px;" onmouseover="this.style.color='#1B3A7A'" onmouseout="this.style.color='#5A6A84'">Services</a>
+      <a href="#processus" class="nav-link-ul" style="font-size:.85rem;font-weight:500;color:#5A6A84;text-decoration:none;transition:color .2s;padding-bottom:2px;" onmouseover="this.style.color='#1B3A7A'" onmouseout="this.style.color='#5A6A84'">Comment ça marche</a>
+      <a href="#temoignages" class="nav-link-ul" style="font-size:.85rem;font-weight:500;color:#5A6A84;text-decoration:none;transition:color .2s;padding-bottom:2px;" onmouseover="this.style.color='#1B3A7A'" onmouseout="this.style.color='#5A6A84'">Témoignages</a>
+      <a href="#contact"   class="nav-link-ul" style="font-size:.85rem;font-weight:500;color:#5A6A84;text-decoration:none;transition:color .2s;padding-bottom:2px;" onmouseover="this.style.color='#1B3A7A'" onmouseout="this.style.color='#5A6A84'">Contact</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <a href="#" style="font-size:.85rem;font-weight:600;color:#1B3A7A;text-decoration:none;">Connexion</a>
+      <a href="#contact" style="display:inline-flex;align-items:center;gap:.4rem;background:#1B3A7A;color:#fff;font-size:.85rem;font-weight:600;padding:.6rem 1.25rem;border-radius:.5rem;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='#122860'" onmouseout="this.style.background='#1B3A7A'">
+        ✈️ Demander un visa
+      </a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section id="accueil" style="background:#1B3A7A;min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:5rem;">
+
+  <!-- Motif fond -->
+  <div style="position:absolute;inset:0;opacity:.12;background:radial-gradient(circle at 15% 50%,#00A651 0%,transparent 50%),radial-gradient(circle at 85% 20%,#2B52A8 0%,transparent 40%),radial-gradient(circle at 65% 80%,#007A3D 0%,transparent 30%);"></div>
+  <div style="position:absolute;inset:0;opacity:.04;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:60px 60px;"></div>
+
+  <div class="container-site" style="position:relative;z-index:10;padding-top:5rem;padding-bottom:5rem;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;">
+
+    <!-- Texte -->
+    <div style="max-width:36rem;">
+      <div class="anim-1" style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9);font-size:.72rem;font-weight:700;padding:.4rem 1rem;border-radius:9999px;margin-bottom:1.5rem;backdrop-filter:blur(8px);">
+        ⭐ Votre partenaire de confiance depuis 2020
+      </div>
+
+      <h1 class="anim-2" style="font-size:clamp(2.2rem,4vw,3.5rem);font-weight:800;color:#fff;line-height:1.15;margin-bottom:1.5rem;">
+        Voyagez vers vos<br/>
+        <span style="color:#00A651;">rêves</span>, nous<br/>
+        gérons le reste.
+      </h1>
+
+      <p class="anim-3" style="color:rgba(255,255,255,.75);font-size:1rem;line-height:1.7;margin-bottom:2rem;max-width:32rem;">
+        Immigration, visas, billets d'avion, logement — DB Travel Agency accompagne
+        votre projet de voyage vers la France, l'Allemagne, les USA et bien d'autres pays.
+      </p>
+
+      <div class="anim-4" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:2.5rem;">
+        <a href="#contact" style="display:inline-flex;align-items:center;gap:.5rem;background:#00A651;color:#fff;font-weight:700;font-size:.875rem;padding:.85rem 1.75rem;border-radius:.5rem;text-decoration:none;transition:background .2s;box-shadow:0 8px 24px rgba(0,166,81,.35);" onmouseover="this.style.background='#007A3D'" onmouseout="this.style.background='#00A651'">
+          ✈️ Démarrer mon dossier
+        </a>
+        <a href="#services" style="display:inline-flex;align-items:center;gap:.5rem;border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:700;font-size:.875rem;padding:.85rem 1.75rem;border-radius:.5rem;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">
+          Voir nos services ↓
+        </a>
+      </div>
+
+      <!-- Pays -->
+      <div class="anim-4" style="animation-delay:.5s;">
+        <p style="color:rgba(255,255,255,.5);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.75rem;">Destinations disponibles</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
+          <span style="display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:.75rem;font-weight:500;padding:.3rem .75rem;border-radius:9999px;">🇫🇷 France</span>
+          <span style="display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:.75rem;font-weight:500;padding:.3rem .75rem;border-radius:9999px;">🇩🇪 Allemagne</span>
+          <span style="display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:.75rem;font-weight:500;padding:.3rem .75rem;border-radius:9999px;">🇺🇸 USA</span>
+          <span style="display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:.75rem;font-weight:500;padding:.3rem .75rem;border-radius:9999px;">🇨🇭 Suisse</span>
+          <span style="display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:.75rem;font-weight:500;padding:.3rem .75rem;border-radius:9999px;">🇱🇺 Luxembourg</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visuel Hero -->
+    <div class="anim-img" style="display:flex;justify-content:flex-end;align-items:center;">
+      <div style="position:relative;width:100%;max-width:26rem;">
+        <!-- Card principale -->
+        <div style="aspect-ratio:4/5;background:linear-gradient(135deg,rgba(0,166,81,.3) 0%,rgba(27,58,122,.6) 100%);border-radius:1.5rem;border:1px solid rgba(255,255,255,.2);overflow:hidden;display:flex;align-items:center;justify-content:center;">
+          <div style="text-align:center;padding:2rem;">
+            <div style="font-size:6rem;margin-bottom:1rem;">🌍</div>
+            <p style="color:rgba(255,255,255,.7);font-size:1rem;font-family:'Playfair Display',serif;font-style:italic;">
+              Le monde vous attend
+            </p>
+          </div>
+        </div>
+
+        <!-- Floating card bas gauche -->
+        <div style="position:absolute;bottom:-1.5rem;left:-2rem;background:#fff;border-radius:.75rem;padding:1rem 1.25rem;box-shadow:0 12px 40px rgba(27,58,122,.18);display:flex;align-items:center;gap:.75rem;">
+          <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:#00A651;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">✈️</div>
+          <div>
+            <div style="font-size:.7rem;color:#5A6A84;font-weight:500;">Clients satisfaits</div>
+            <div style="font-size:.95rem;font-weight:700;color:#1A2340;">500+ voyageurs</div>
+          </div>
+        </div>
+
+        <!-- Floating card haut droit -->
+        <div style="position:absolute;top:-1.5rem;right:-1.5rem;background:#fff;border-radius:.75rem;padding:1rem 1.25rem;box-shadow:0 12px 40px rgba(27,58,122,.18);display:flex;align-items:center;gap:.75rem;">
+          <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:#00A651;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">✅</div>
+          <div>
+            <div style="font-size:.7rem;color:#5A6A84;font-weight:500;">Taux de réussite</div>
+            <div style="font-size:.95rem;font-weight:700;color:#00A651;">95%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(255,255,255,.4);font-size:.7rem;">
+    <span>Défiler</span>
+    <div style="width:2px;height:2rem;background:rgba(255,255,255,.3);border-radius:1px;"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════ -->
+<section id="services" style="padding:5rem 0;background:#F8FAFF;">
+  <div class="container-site">
+
+    <div style="text-align:center;margin-bottom:3.5rem;">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;color:#00A651;font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;">
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+        Ce que nous faisons
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+      </div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;color:#1A2340;line-height:1.2;margin-bottom:.5rem;">
+        Nos services pour votre<br/>projet de voyage
+      </h2>
+      <div style="width:3.5rem;height:4px;background:#00A651;border-radius:2px;margin:1rem auto;"></div>
+      <p style="color:#5A6A84;font-size:1rem;max-width:36rem;margin:0 auto;line-height:1.7;">
+        De l'obtention de votre passeport jusqu'à votre accueil à l'aéroport,
+        DB Travel Agency vous accompagne à chaque étape.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.75rem;">
+
+      <!-- Service cards -->
+      {% for svc in [
+        ("🛂", "Immigration & Visas", "Constitution complète de votre dossier de visa pour la France, l'Allemagne, les USA, le Luxembourg, la Suisse et plus encore."),
+        ("📋", "Enrôlement Passeport", "Assistance complète pour l'enrôlement de votre passeport biométrique. Nous vous guidons dans toutes les démarches administratives."),
+        ("✈️", "Billets d'avion", "Réservation de billets aux meilleurs tarifs. Accueil et assistance à l'aéroport pour votre départ en toute sérénité."),
+        ("🏠", "Logement à l'arrivée", "Recherche et réservation de logement dans votre pays de destination. Résidences, foyers étudiants, appartements partagés."),
+        ("📚", "Cours de Langues", "Formations en allemand, français, anglais, italien. Préparation aux certifications TCF, IELTS, TOEFL."),
+        ("💻", "Services Digitaux", "Développement web & mobile, création de sites vitrine, e-commerce, marketing digital et design graphique.")
+      ] %}
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;cursor:pointer;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">
+          {{ svc.0 }}
+        </div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">{{ svc.1 }}</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">{{ svc.2 }}</p>
+        <a href="#contact" style="display:inline-flex;align-items:center;gap:.4rem;color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;transition:gap .2s;">
+          En savoir plus →
+        </a>
+      </div>
+      {% empty %}
+
+      <!-- Fallback static cards -->
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">🛂</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">Immigration & Visas</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">Constitution complète de votre dossier de visa pour la France, l'Allemagne, les USA, le Luxembourg, la Suisse et plus encore.</p>
+        <a href="#contact" style="color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;">En savoir plus →</a>
+      </div>
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">📋</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">Enrôlement Passeport</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">Assistance complète pour l'enrôlement de votre passeport biométrique. Nous vous guidons dans toutes les démarches administratives.</p>
+        <a href="#contact" style="color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;">En savoir plus →</a>
+      </div>
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">✈️</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">Billets d'avion</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">Réservation de billets d'avion aux meilleurs tarifs pour toutes destinations. Accueil et assistance à l'aéroport pour votre départ en toute sérénité.</p>
+        <a href="#contact" style="color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;">En savoir plus →</a>
+      </div>
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">🏠</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">Logement à l'arrivée</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">Recherche et réservation de logement dans votre pays de destination. Résidences, foyers étudiants, appartements partagés.</p>
+        <a href="#contact" style="color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;">En savoir plus →</a>
+      </div>
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">📚</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">Cours de Langues</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">Formations en allemand, français, anglais, italien. Préparation aux certifications TCF, IELTS, TOEFL pour maximiser vos chances.</p>
+        <a href="#contact" style="color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;">En savoir plus →</a>
+      </div>
+      <div class="service-card" style="background:#fff;border-radius:1rem;padding:2rem;border:1px solid #EEF2F7;">
+        <div class="service-icon" style="width:3.5rem;height:3.5rem;border-radius:.75rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;font-size:1.5rem;">💻</div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#1A2340;margin-bottom:.75rem;">Services Digitaux</h3>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;">Développement web & mobile, création de sites vitrine, e-commerce, marketing digital et design graphique. DB Digital Agency.</p>
+        <a href="#contact" style="color:#00A651;font-weight:700;font-size:.85rem;text-decoration:none;">En savoir plus →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     STATS
+════════════════════════════════════════ -->
+<section style="background:#1B3A7A;padding:5rem 0;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;opacity:.1;background:radial-gradient(circle at 10% 50%,#00A651 0%,transparent 40%),radial-gradient(circle at 90% 20%,#2B52A8 0%,transparent 35%);"></div>
+  <div class="container-site" style="position:relative;z-index:10;">
+    <div style="text-align:center;margin-bottom:3rem;">
+      <h2 style="font-size:clamp(1.6rem,2.5vw,2.4rem);font-weight:800;color:#fff;line-height:1.2;">
+        La confiance de nos clients,<br/>notre plus grande récompense
+      </h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;">
+      <div style="text-align:center;padding:2rem;background:rgba(255,255,255,.1);border-radius:1rem;border:1px solid rgba(255,255,255,.15);">
+        <div style="font-family:'Playfair Display',serif;font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;color:#fff;margin-bottom:.5rem;">500<span style="color:#00A651;">+</span></div>
+        <div style="color:rgba(255,255,255,.65);font-size:.875rem;font-weight:500;">Clients accompagnés</div>
+      </div>
+      <div style="text-align:center;padding:2rem;background:rgba(255,255,255,.1);border-radius:1rem;border:1px solid rgba(255,255,255,.15);">
+        <div style="font-family:'Playfair Display',serif;font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;color:#fff;margin-bottom:.5rem;">95<span style="color:#00A651;">%</span></div>
+        <div style="color:rgba(255,255,255,.65);font-size:.875rem;font-weight:500;">Taux de réussite visa</div>
+      </div>
+      <div style="text-align:center;padding:2rem;background:rgba(255,255,255,.1);border-radius:1rem;border:1px solid rgba(255,255,255,.15);">
+        <div style="font-family:'Playfair Display',serif;font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;color:#fff;margin-bottom:.5rem;">10<span style="color:#00A651;">+</span></div>
+        <div style="color:rgba(255,255,255,.65);font-size:.875rem;font-weight:500;">Pays desservis</div>
+      </div>
+      <div style="text-align:center;padding:2rem;background:rgba(255,255,255,.1);border-radius:1rem;border:1px solid rgba(255,255,255,.15);">
+        <div style="font-family:'Playfair Display',serif;font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;color:#fff;margin-bottom:.5rem;">5<span style="color:#00A651;">★</span></div>
+        <div style="color:rgba(255,255,255,.65);font-size:.875rem;font-weight:500;">Note moyenne clients</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     PROCESSUS
+════════════════════════════════════════ -->
+<section id="processus" style="padding:5rem 0;background:#F8FAFF;">
+  <div class="container-site">
+    <div style="text-align:center;margin-bottom:3.5rem;">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;color:#00A651;font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;">
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+        Notre méthode
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+      </div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;color:#1A2340;line-height:1.2;">
+        Votre dossier, étape par étape
+      </h2>
+      <div style="width:3.5rem;height:4px;background:#00A651;border-radius:2px;margin:1rem auto 1.5rem;"></div>
+      <p style="color:#5A6A84;font-size:1rem;max-width:36rem;margin:0 auto;line-height:1.7;">
+        Un processus simple, transparent et efficace pour que votre projet de voyage
+        devienne une réalité en toute sérénité.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;position:relative;">
+      <!-- Ligne connectrice -->
+      <div style="position:absolute;top:1.75rem;left:12.5%;right:12.5%;height:2px;background:#EEF2F7;z-index:0;"></div>
+
+      <div style="text-align:center;position:relative;z-index:1;">
+        <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:#1B3A7A;color:#fff;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 0 0 8px rgba(27,58,122,.12);">1</div>
+        <h3 style="font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:#1A2340;margin-bottom:.75rem;">Consultation gratuite</h3>
+        <p style="color:#5A6A84;font-size:.85rem;line-height:1.65;">Prenez rendez-vous. Nous évaluons votre situation et vous conseillons sur la meilleure voie.</p>
+      </div>
+      <div style="text-align:center;position:relative;z-index:1;">
+        <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:#1B3A7A;color:#fff;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 0 0 8px rgba(27,58,122,.12);">2</div>
+        <h3 style="font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:#1A2340;margin-bottom:.75rem;">Constitution du dossier</h3>
+        <p style="color:#5A6A84;font-size:.85rem;line-height:1.65;">Nos experts vous guident dans la collecte de tous les documents requis. Zéro erreur, zéro rejet.</p>
+      </div>
+      <div style="text-align:center;position:relative;z-index:1;">
+        <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:#1B3A7A;color:#fff;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 0 0 8px rgba(27,58,122,.12);">3</div>
+        <h3 style="font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:#1A2340;margin-bottom:.75rem;">Dépôt & suivi</h3>
+        <p style="color:#5A6A84;font-size:.85rem;line-height:1.65;">Nous déposons votre dossier et assurons un suivi rigoureux. Informé à chaque étape.</p>
+      </div>
+      <div style="text-align:center;position:relative;z-index:1;">
+        <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:#00A651;color:#fff;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;box-shadow:0 0 0 8px rgba(0,166,81,.15);">4</div>
+        <h3 style="font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:#1A2340;margin-bottom:.75rem;">Départ & accueil</h3>
+        <p style="color:#5A6A84;font-size:.85rem;line-height:1.65;">Visa obtenu ! Billet, logement, accueil à l'aéroport — un départ sans stress.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:3.5rem;">
+      <a href="#contact" style="display:inline-flex;align-items:center;gap:.5rem;background:#00A651;color:#fff;font-weight:700;font-size:.875rem;padding:.85rem 2rem;border-radius:.5rem;text-decoration:none;transition:background .2s;box-shadow:0 8px 24px rgba(0,166,81,.3);" onmouseover="this.style.background='#007A3D'" onmouseout="this.style.background='#00A651'">
+        💬 Commencer ma consultation
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     TÉMOIGNAGES
+════════════════════════════════════════ -->
+<section id="temoignages" style="padding:5rem 0;background:#EEF2F7;">
+  <div class="container-site">
+    <div style="text-align:center;margin-bottom:3.5rem;">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;color:#00A651;font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;">
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+        Ils nous font confiance
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+      </div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;color:#1A2340;line-height:1.2;">Ce que disent nos clients</h2>
+      <div style="width:3.5rem;height:4px;background:#00A651;border-radius:2px;margin:1rem auto;"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:3.5rem;">
+
+      <article style="background:#fff;border-radius:1rem;padding:1.75rem;box-shadow:0 4px 24px rgba(27,58,122,.08);border:1px solid #EEF2F7;">
+        <div style="color:#FBBF24;font-size:.9rem;margin-bottom:1rem;">★★★★★</div>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.7;font-style:italic;margin-bottom:1.5rem;">
+          "Grâce à DB Travel Agency, j'ai obtenu mon visa étudiant pour l'Allemagne en seulement 3 semaines. Équipe professionnelle, réactive et vraiment à l'écoute. Je recommande vivement !"
+        </p>
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <div style="width:2.5rem;height:2.5rem;border-radius:50%;background:rgba(27,58,122,.1);display:flex;align-items:center;justify-content:center;font-weight:700;color:#1B3A7A;font-size:.85rem;">KN</div>
+          <div>
+            <div style="font-weight:600;color:#1A2340;font-size:.875rem;">Kamga Nathalie</div>
+            <div style="color:#5A6A84;font-size:.75rem;">🇩🇪 Visa Allemagne — Étudiante</div>
+          </div>
+        </div>
+      </article>
+
+      <article style="background:#fff;border-radius:1rem;padding:1.75rem;box-shadow:0 4px 24px rgba(27,58,122,.08);border:1px solid #EEF2F7;">
+        <div style="color:#FBBF24;font-size:.9rem;margin-bottom:1rem;">★★★★★</div>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.7;font-style:italic;margin-bottom:1.5rem;">
+          "J'avais essayé deux fois seul pour un visa France sans succès. Avec DB Travel, mon dossier a été accepté du premier coup. Service impeccable, je suis maintenant à Paris !"
+        </p>
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <div style="width:2.5rem;height:2.5rem;border-radius:50%;background:rgba(27,58,122,.1);display:flex;align-items:center;justify-content:center;font-weight:700;color:#1B3A7A;font-size:.85rem;">TM</div>
+          <div>
+            <div style="font-weight:600;color:#1A2340;font-size:.875rem;">Tchoffo Marcel</div>
+            <div style="color:#5A6A84;font-size:.75rem;">🇫🇷 Visa France — Professionnel</div>
+          </div>
+        </div>
+      </article>
+
+      <article style="background:#fff;border-radius:1rem;padding:1.75rem;box-shadow:0 4px 24px rgba(27,58,122,.08);border:1px solid #EEF2F7;">
+        <div style="color:#FBBF24;font-size:.9rem;margin-bottom:1rem;">★★★★★</div>
+        <p style="color:#5A6A84;font-size:.875rem;line-height:1.7;font-style:italic;margin-bottom:1.5rem;">
+          "L'accompagnement était total : de l'enrôlement de mon passeport jusqu'à la réservation de mon logement à Genève. Une équipe qui fait réellement la différence. Merci DB Travel !"
+        </p>
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <div style="width:2.5rem;height:2.5rem;border-radius:50%;background:rgba(27,58,122,.1);display:flex;align-items:center;justify-content:center;font-weight:700;color:#1B3A7A;font-size:.85rem;">BF</div>
+          <div>
+            <div style="font-weight:600;color:#1A2340;font-size:.875rem;">Bello Fadimatou</div>
+            <div style="color:#5A6A84;font-size:.75rem;">🇨🇭 Visa Suisse — Infirmière</div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Bannière confiance -->
+    <div style="background:#fff;border-radius:1rem;padding:2rem 2.5rem;box-shadow:0 4px 24px rgba(27,58,122,.08);border:1px solid #EEF2F7;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;">
+      <div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:#1A2340;margin-bottom:.3rem;">Rejoignez nos 500+ clients satisfaits</h3>
+        <p style="color:#5A6A84;font-size:.875rem;">Bafoussam • Yaoundé • Douala — et bientôt partout au Cameroun</p>
+      </div>
+      <a href="#contact" style="display:inline-flex;align-items:center;gap:.5rem;background:#00A651;color:#fff;font-weight:700;font-size:.875rem;padding:.85rem 1.75rem;border-radius:.5rem;text-decoration:none;white-space:nowrap;" onmouseover="this.style.background='#007A3D'" onmouseout="this.style.background='#00A651'">
+        Démarrer maintenant →
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     CONTACT
+════════════════════════════════════════ -->
+<section id="contact" style="padding:5rem 0;background:#F8FAFF;">
+  <div class="container-site">
+    <div style="text-align:center;margin-bottom:3.5rem;">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;color:#00A651;font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;">
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+        Nous contacter
+        <span style="width:1.5rem;height:1px;background:#00A651;display:inline-block;"></span>
+      </div>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;color:#1A2340;line-height:1.2;">Parlons de votre projet</h2>
+      <div style="width:3.5rem;height:4px;background:#00A651;border-radius:2px;margin:1rem auto 1.5rem;"></div>
+      <p style="color:#5A6A84;font-size:1rem;max-width:36rem;margin:0 auto;line-height:1.7;">
+        Remplissez le formulaire ci-dessous ou contactez-nous directement. Notre équipe vous répond dans les 24h.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;align-items:start;">
+
+      <!-- Infos -->
+      <div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:#1A2340;margin-bottom:.5rem;">Nos coordonnées</h3>
+        <p style="color:#5A6A84;font-size:.875rem;margin-bottom:2rem;">Disponibles du lundi au samedi, de 8h à 18h.</p>
+
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">📍</div>
+            <div>
+              <div style="font-size:.65rem;font-weight:700;color:#5A6A84;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Adresse</div>
+              <div style="font-size:.875rem;color:#1A2340;font-weight:500;line-height:1.5;">Kamkop, Face station Tradex, Bâtiment Pharmacie Djoupé<br/>Bafoussam, Cameroun</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">📞</div>
+            <div>
+              <div style="font-size:.65rem;font-weight:700;color:#5A6A84;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Téléphone / WhatsApp</div>
+              <div style="font-size:.875rem;color:#1A2340;font-weight:500;">+237 640 101 974</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">✉️</div>
+            <div>
+              <div style="font-size:.65rem;font-weight:700;color:#5A6A84;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Email</div>
+              <div style="font-size:.875rem;color:#1A2340;font-weight:500;">contact@dbtravelagency.cm</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:2.5rem;height:2.5rem;border-radius:.5rem;background:rgba(27,58,122,.08);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">🕐</div>
+            <div>
+              <div style="font-size:.65rem;font-weight:700;color:#5A6A84;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Horaires</div>
+              <div style="font-size:.875rem;color:#1A2340;font-weight:500;">Lun – Sam : 8h00 – 18h00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div style="background:#fff;border-radius:1rem;padding:2.5rem;box-shadow:0 4px 24px rgba(27,58,122,.1);border:1px solid #EEF2F7;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#1A2340;margin-bottom:1.5rem;">Envoyer une demande</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+          <div>
+            <label style="display:block;font-size:.8rem;font-weight:600;color:#1A2340;margin-bottom:.5rem;">Prénom <span style="color:#00A651;">*</span></label>
+            <input type="text" placeholder="Jean" style="width:100%;padding:.75rem 1rem;border-radius:.5rem;border:1px solid #EEF2F7;font-size:.875rem;color:#1A2340;background:#F8FAFF;outline:none;transition:border .2s;font-family:'DM Sans',sans-serif;" onfocus="this.style.borderColor='#1B3A7A'" onblur="this.style.borderColor='#EEF2F7'" />
+          </div>
+          <div>
+            <label style="display:block;font-size:.8rem;font-weight:600;color:#1A2340;margin-bottom:.5rem;">Nom <span style="color:#00A651;">*</span></label>
+            <input type="text" placeholder="Dupont" style="width:100%;padding:.75rem 1rem;border-radius:.5rem;border:1px solid #EEF2F7;font-size:.875rem;color:#1A2340;background:#F8FAFF;outline:none;transition:border .2s;font-family:'DM Sans',sans-serif;" onfocus="this.style.borderColor='#1B3A7A'" onblur="this.style.borderColor='#EEF2F7'" />
+          </div>
+        </div>
+        <div style="margin-bottom:1.25rem;">
+          <label style="display:block;font-size:.8rem;font-weight:600;color:#1A2340;margin-bottom:.5rem;">Email <span style="color:#00A651;">*</span></label>
+          <input type="email" placeholder="jean@exemple.com" style="width:100%;padding:.75rem 1rem;border-radius:.5rem;border:1px solid #EEF2F7;font-size:.875rem;color:#1A2340;background:#F8FAFF;outline:none;transition:border .2s;font-family:'DM Sans',sans-serif;" onfocus="this.style.borderColor='#1B3A7A'" onblur="this.style.borderColor='#EEF2F7'" />
+        </div>
+        <div style="margin-bottom:1.25rem;">
+          <label style="display:block;font-size:.8rem;font-weight:600;color:#1A2340;margin-bottom:.5rem;">Service souhaité <span style="color:#00A651;">*</span></label>
+          <select style="width:100%;padding:.75rem 1rem;border-radius:.5rem;border:1px solid #EEF2F7;font-size:.875rem;color:#1A2340;background:#F8FAFF;outline:none;transition:border .2s;font-family:'DM Sans',sans-serif;appearance:none;" onfocus="this.style.borderColor='#1B3A7A'" onblur="this.style.borderColor='#EEF2F7'">
+            <option value="" disabled selected>Choisir un service...</option>
+            <option>Visa / Immigration</option>
+            <option>Enrôlement passeport</option>
+            <option>Billet d'avion</option>
+            <option>Logement à l'arrivée</option>
+            <option>Cours de langues</option>
+            <option>Services digitaux</option>
+            <option>Autre demande</option>
+          </select>
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:.8rem;font-weight:600;color:#1A2340;margin-bottom:.5rem;">Message <span style="color:#00A651;">*</span></label>
+          <textarea rows="4" placeholder="Décrivez votre situation et vos besoins..." style="width:100%;padding:.75rem 1rem;border-radius:.5rem;border:1px solid #EEF2F7;font-size:.875rem;color:#1A2340;background:#F8FAFF;outline:none;transition:border .2s;font-family:'DM Sans',sans-serif;resize:none;" onfocus="this.style.borderColor='#1B3A7A'" onblur="this.style.borderColor='#EEF2F7'"></textarea>
+        </div>
+        <button style="width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;background:#00A651;color:#fff;font-weight:700;font-size:.9rem;padding:.9rem;border-radius:.5rem;border:none;cursor:pointer;transition:background .2s;font-family:'DM Sans',sans-serif;box-shadow:0 6px 20px rgba(0,166,81,.3);" onmouseover="this.style.background='#007A3D'" onmouseout="this.style.background='#00A651'">
+          ✉️ Envoyer ma demande
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer style="background:#122860;color:#fff;">
+  <div class="container-site" style="padding-top:4rem;padding-bottom:4rem;">
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:2.5rem;margin-bottom:3rem;">
+
+      <!-- Colonne 1 -->
+      <div>
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;">
+          <div style="width:2.75rem;height:2.75rem;border-radius:50%;background:linear-gradient(135deg,#1B3A7A,#00A651);display:flex;align-items:center;justify-content:center;">
+            <span style="color:#fff;font-weight:800;font-size:1rem;">DB</span>
+          </div>
+          <div>
+            <div style="font-weight:800;color:#fff;font-size:.9rem;letter-spacing:-.01em;">DB TRAVEL AGENCY</div>
+            <div style="font-size:.65rem;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;">& Digital Agency</div>
+          </div>
+        </div>
+        <p style="color:rgba(255,255,255,.55);font-size:.85rem;line-height:1.65;max-width:16rem;margin-bottom:1.25rem;">
+          Votre partenaire de confiance pour l'immigration, les visas et les services digitaux depuis Bafoussam, Cameroun.
+        </p>
+        <div style="display:flex;gap:.6rem;">
+          <a href="#" style="width:2.25rem;height:2.25rem;border-radius:.5rem;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='#00A651'" onmouseout="this.style.background='rgba(255,255,255,.1)'">f</a>
+          <a href="#" style="width:2.25rem;height:2.25rem;border-radius:.5rem;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='#00A651'" onmouseout="this.style.background='rgba(255,255,255,.1)'">📲</a>
+          <a href="#" style="width:2.25rem;height:2.25rem;border-radius:.5rem;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='#00A651'" onmouseout="this.style.background='rgba(255,255,255,.1)'">📸</a>
+        </div>
+      </div>
+
+      <!-- Colonne 2 -->
+      <div>
+        <h4 style="font-weight:700;color:#fff;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.25rem;">Nos Services</h4>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.7rem;">
+          <li><a href="#services" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;transition:color .2s;" class="footer-link">→ Visa & Immigration</a></li>
+          <li><a href="#services" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;transition:color .2s;" class="footer-link">→ Enrôlement Passeport</a></li>
+          <li><a href="#services" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;transition:color .2s;" class="footer-link">→ Billets d'avion</a></li>
+          <li><a href="#services" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;transition:color .2s;" class="footer-link">→ Logement</a></li>
+          <li><a href="#services" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;transition:color .2s;" class="footer-link">→ Cours de Langues</a></li>
+          <li><a href="#services" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;transition:color .2s;" class="footer-link">→ Services Digitaux</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonne 3 -->
+      <div>
+        <h4 style="font-weight:700;color:#fff;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.25rem;">Destinations</h4>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.7rem;">
+          <li><a href="#" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;" class="footer-link">🇫🇷 France</a></li>
+          <li><a href="#" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;" class="footer-link">🇩🇪 Allemagne</a></li>
+          <li><a href="#" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;" class="footer-link">🇺🇸 États-Unis</a></li>
+          <li><a href="#" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;" class="footer-link">🇱🇺 Luxembourg</a></li>
+          <li><a href="#" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;" class="footer-link">🇨🇭 Suisse</a></li>
+          <li><a href="#" style="color:rgba(255,255,255,.55);font-size:.85rem;text-decoration:none;" class="footer-link">🇨🇦 Canada</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonne 4 -->
+      <div>
+        <h4 style="font-weight:700;color:#fff;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.25rem;">Contact</h4>
+        <div style="display:flex;flex-direction:column;gap:.75rem;">
+          <div style="display:flex;align-items:flex-start;gap:.6rem;color:rgba(255,255,255,.55);font-size:.85rem;">
+            <span style="color:#00A651;flex-shrink:0;margin-top:.1rem;">📍</span>
+            <span>Kamkop, Face station Tradex, Bâtiment Pharmacie Djoupé, Bafoussam</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.55);font-size:.85rem;">
+            <span style="color:#00A651;">📞</span>
+            <span>+237 640 101 974</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.55);font-size:.85rem;">
+            <span style="color:#00A651;">✉️</span>
+            <span>contact@dbtravelagency.cm</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.55);font-size:.85rem;">
+            <span style="color:#00A651;">🕐</span>
+            <span>Lun – Sam : 8h00 – 18h00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bas footer -->
+    <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <p style="color:rgba(255,255,255,.35);font-size:.75rem;">© 2025 DB Travel & Digital Agency — Tous droits réservés</p>
+      <div style="display:flex;gap:1.5rem;">
+        <a href="#" style="color:rgba(255,255,255,.35);font-size:.75rem;text-decoration:none;" class="footer-link">Politique de confidentialité</a>
+        <a href="#" style="color:rgba(255,255,255,.35);font-size:.75rem;text-decoration:none;" class="footer-link">Conditions générales</a>
+        <a href="#" style="color:rgba(255,255,255,.35);font-size:.75rem;text-decoration:none;" class="footer-link">Mentions légales</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  if(btn) btn.addEventListener('click', () => document.getElementById('mobile-menu')?.classList.toggle('hidden'));
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard Financier{% endblock %}
+{% block breadcrumb_root %}Finances & CA{% endblock %}
+
+{% block topbar_action %}
+<div class="reporting-topbar-actions">
+  <a href="{% url 'reporting:export_ca_csv' %}" class="topbar-btn-export" title="Exporter le CA en CSV">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Exporter CSV
+  </a>
+  <button class="topbar-btn-refresh" id="btnRefreshKPIs" title="Actualiser les données">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="23 4 23 10 17 10"/>
+      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+    </svg>
+    Actualiser
+  </button>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-page-header">
+  <div>
+    <h1 class="dash-page-title">Dashboard Financier</h1>
+    <p class="dash-page-subtitle">Données en temps réel — {{ mois_courant }}</p>
+  </div>
+  <div class="reporting-header-nav">
+    <a href="{% url 'reporting:dashboard' %}" class="reporting-nav-pill reporting-nav-pill-active">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      Vue globale
+    </a>
+    <a href="{% url 'reporting:ca_par_agent' %}" class="reporting-nav-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Par agent
+    </a>
+    <a href="{% url 'reporting:impayes' %}" class="reporting-nav-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      Impayés
+    </a>
+  </div>
+</div>
+
+<!-- ══ KPIs PRINCIPAUX ══════════════════════════════════ -->
+<div class="reporting-kpis-grid" id="kpisGrid">
+
+  <div class="reporting-kpi-card reporting-kpi-primary">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">CA encaissé — mois</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value" id="kpiCaMois">
+      {{ kpis.ca_mois|floatformat:0 }} <span class="reporting-kpi-devise">FCFA</span>
+    </div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub">{{ mois_courant }}</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">CA encaissé — année</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+          <polyline points="17 6 23 6 23 12"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value" id="kpiCaAnnee">
+      {{ kpis.ca_annee|floatformat:0 }} <span class="reporting-kpi-devise">FCFA</span>
+    </div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub">Année {{ today.year }}</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-card">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Taux de recouvrement</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value" id="kpiTauxRecouvrement">
+      {{ kpis.taux_recouvrement }}<span class="reporting-kpi-devise">%</span>
+    </div>
+    <div class="reporting-kpi-footer">
+      <div class="reporting-progress-bar">
+        <div class="reporting-progress-fill" id="progressRecouvrement"
+             style="width: {{ kpis.taux_recouvrement }}%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-card reporting-kpi-alert">
+    <div class="reporting-kpi-header">
+      <span class="reporting-kpi-label">Impayés en retard</span>
+      <div class="reporting-kpi-icon reporting-kpi-icon-red">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+    </div>
+    <div class="reporting-kpi-value reporting-kpi-value-danger" id="kpiImpayes">
+      {{ kpis.nb_impayes }}
+      <span class="reporting-kpi-devise">factures</span>
+    </div>
+    <div class="reporting-kpi-footer">
+      <span class="reporting-kpi-sub reporting-kpi-sub-danger" id="kpiImpayesMontant">
+        {{ kpis.montant_impayes|floatformat:0 }} FCFA dus
+      </span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ KPIs SECONDAIRES ══════════════════════════════════ -->
+<div class="reporting-kpis-secondary">
+
+  <div class="reporting-kpi-sm">
+    <div class="reporting-kpi-sm-icon reporting-kpi-icon-blue">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+    </div>
+    <div class="reporting-kpi-sm-body">
+      <span class="reporting-kpi-sm-val" id="kpiSoumises">{{ kpis.nb_soumises }}</span>
+      <span class="reporting-kpi-sm-label">factures à valider</span>
+    </div>
+    {% if kpis.nb_soumises %}
+    <a href="{% url 'facturations:facture_list' %}?statut=soumise" class="reporting-kpi-sm-link">Voir →</a>
+    {% endif %}
+  </div>
+
+  <div class="reporting-kpi-sm">
+    <div class="reporting-kpi-sm-icon reporting-kpi-icon-orange">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </div>
+    <div class="reporting-kpi-sm-body">
+      <span class="reporting-kpi-sm-val" id="kpiValidees">{{ kpis.nb_validees_non_payees }}</span>
+      <span class="reporting-kpi-sm-label">validées non payées</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-sm">
+    <div class="reporting-kpi-sm-icon reporting-kpi-icon-green">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+    <div class="reporting-kpi-sm-body">
+      <span class="reporting-kpi-sm-val" id="kpiNouveauxClients">{{ kpis.nb_nouveaux_clients }}</span>
+      <span class="reporting-kpi-sm-label">nouveaux clients ce mois</span>
+    </div>
+  </div>
+
+  <div class="reporting-kpi-sm">
+    <div class="reporting-kpi-sm-icon reporting-kpi-icon-blue">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="reporting-kpi-sm-body">
+      <span class="reporting-kpi-sm-val" id="kpiNouveauxProspects">{{ kpis.nb_nouveaux_prospects }}</span>
+      <span class="reporting-kpi-sm-label">nouveaux prospects ce mois</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ GRAPHIQUE ÉVOLUTION 12 MOIS ════════════════════════ -->
+<div class="dash-card reporting-chart-card">
+  <div class="dash-card-header">
+    <h2 class="dash-card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      Évolution du CA — 12 derniers mois
+    </h2>
+    <div class="reporting-chart-legend">
+      <span class="reporting-legend-item reporting-legend-encaisse">
+        <span class="reporting-legend-dot"></span>CA encaissé
+      </span>
+      <span class="reporting-legend-item reporting-legend-facture">
+        <span class="reporting-legend-dot"></span>CA facturé
+      </span>
+    </div>
+  </div>
+  <div class="reporting-chart-wrap">
+    <canvas id="chartEvolution" height="280"></canvas>
+  </div>
+</div>
+
+<!-- ══ RÉPARTITION STATUTS ════════════════════════════════ -->
+<div class="reporting-bottom-grid">
+
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2 class="dash-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+        </svg>
+        Répartition des factures
+      </h2>
+    </div>
+    <div class="reporting-chart-wrap reporting-chart-donut-wrap">
+      <canvas id="chartStatuts" height="240"></canvas>
+    </div>
+  </div>
+
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h2 class="dash-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+          <polyline points="13 2 13 9 20 9"/>
+        </svg>
+        Accès rapides
+      </h2>
+    </div>
+    <div class="reporting-quick-links">
+      <a href="{% url 'reporting:ca_par_agent' %}" class="reporting-quick-link">
+        <div class="reporting-quick-link-icon reporting-kpi-icon-blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div class="reporting-quick-link-body">
+          <span class="reporting-quick-link-title">CA par agent</span>
+          <span class="reporting-quick-link-desc">Performances individuelles</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </a>
+
+      <a href="{% url 'reporting:impayes' %}" class="reporting-quick-link {% if kpis.nb_impayes %}reporting-quick-link-alert{% endif %}">
+        <div class="reporting-quick-link-icon reporting-kpi-icon-red">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          </svg>
+        </div>
+        <div class="reporting-quick-link-body">
+          <span class="reporting-quick-link-title">
+            Impayés
+            {% if kpis.nb_impayes %}
+            <span class="reporting-quick-link-badge">{{ kpis.nb_impayes }}</span>
+            {% endif %}
+          </span>
+          <span class="reporting-quick-link-desc">Factures en retard</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </a>
+
+      <a href="{% url 'facturations:facture_list' %}?statut=soumise" class="reporting-quick-link {% if kpis.nb_soumises %}reporting-quick-link-info{% endif %}">
+        <div class="reporting-quick-link-icon reporting-kpi-icon-orange">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="reporting-quick-link-body">
+          <span class="reporting-quick-link-title">
+            Valider factures
+            {% if kpis.nb_soumises %}
+            <span class="reporting-quick-link-badge reporting-quick-link-badge-orange">{{ kpis.nb_soumises }}</span>
+            {% endif %}
+          </span>
+          <span class="reporting-quick-link-desc">Factures en attente</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </a>
+
+      <a href="{% url 'reporting:export_ca_csv' %}" class="reporting-quick-link">
+        <div class="reporting-quick-link-icon reporting-kpi-icon-green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <div class="reporting-quick-link-body">
+          <span class="reporting-quick-link-title">Exporter CSV</span>
+          <span class="reporting-quick-link-desc">Rapport mensuel comptabilité</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Données pour Chart.js -->
+<script>
+  window.EVOLUTION_DATA = {{ evolution_json|safe }};
+  window.REPORTING_URLS = {
+    kpisApi: "{% url 'reporting:api_kpis' %}",
+  };
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{% static 'js/reporting/dashboard_financier.js' %}"></script>
+{% endblock %}

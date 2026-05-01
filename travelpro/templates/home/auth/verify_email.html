@@ -1,0 +1,150 @@
+{% extends "home/auth/base_auth.html" %}
+{% load static %}
+
+{% block title %}Vérification email{% endblock %}
+
+{% block left_title %}Vérifiez<br>votre <span>email</span>{% endblock %}
+{% block left_desc %}Un code à 6 chiffres a été envoyé à votre adresse email. Il est valable 10 minutes.{% endblock %}
+
+{% block form_content %}
+<h1 class="auth-form-title">Code de vérification</h1>
+<p class="auth-form-subtitle">
+  Nous avons envoyé un code à<br>
+  <strong>{{ email }}</strong>
+</p>
+<div class="auth-divider"></div>
+
+<form method="post" action="{% url 'users:verify_email' %}" id="otp-form">
+  {% csrf_token %}
+  <input type="hidden" name="email" value="{{ email }}" />
+
+  <!-- 6 cases OTP -->
+  <div class="otp-group">
+    {% for i in "123456" %}
+      <input
+        type="text"
+        maxlength="1"
+        inputmode="numeric"
+        pattern="[0-9]"
+        class="otp-input"
+        data-index="{{ forloop.counter0 }}"
+        autocomplete="one-time-code"
+        aria-label="Chiffre {{ forloop.counter }}"
+      />
+    {% endfor %}
+  </div>
+
+  <!-- Champ caché qui reçoit le code assemblé -->
+  <input type="hidden" name="otp_code" id="otp-hidden" />
+
+  {% if error %}
+    <div class="auth-alert auth-alert-error">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+  {% endif %}
+
+  <button type="submit" class="auth-btn-submit" id="otp-submit" disabled>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    Vérifier le code
+  </button>
+</form>
+
+<div class="otp-resend">
+  <span id="resend-text">
+    Renvoyer le code dans <span class="otp-timer" id="countdown">10:00</span>
+  </span>
+  <span id="resend-action" style="display:none;">
+    <form method="post" action="{% url 'users:resend_otp' %}" style="display:inline;">
+      {% csrf_token %}
+      <input type="hidden" name="email" value="{{ email }}" />
+      <button type="submit" class="auth-link" style="background:none;border:none;cursor:pointer;font-size:0.8125rem;padding:0;">
+        Renvoyer le code
+      </button>
+    </form>
+  </span>
+</div>
+
+<p class="auth-footer-text" style="margin-top:1rem;">
+  <a href="{% url 'users:login' %}" class="auth-link" style="font-size:0.8rem;color:var(--color-text-light);">
+    ← Retour à la connexion
+  </a>
+</p>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const inputs    = document.querySelectorAll('.otp-input');
+  const hidden    = document.getElementById('otp-hidden');
+  const submitBtn = document.getElementById('otp-submit');
+
+  /* Navigation entre cases */
+  inputs.forEach((inp, idx) => {
+    inp.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/\D/g, '');
+      e.target.value = val;
+      if (val) {
+        e.target.classList.add('otp-filled');
+        if (idx < inputs.length - 1) inputs[idx + 1].focus();
+      } else {
+        e.target.classList.remove('otp-filled');
+      }
+      assembleCode();
+    });
+
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !inp.value && idx > 0) {
+        inputs[idx - 1].focus();
+        inputs[idx - 1].value = '';
+        inputs[idx - 1].classList.remove('otp-filled');
+        assembleCode();
+      }
+    });
+
+    inp.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+      pasted.split('').slice(0, 6).forEach((ch, i) => {
+        if (inputs[i]) {
+          inputs[i].value = ch;
+          inputs[i].classList.add('otp-filled');
+        }
+      });
+      const last = Math.min(pasted.length, 5);
+      inputs[last].focus();
+      assembleCode();
+    });
+  });
+
+  function assembleCode() {
+    const code = Array.from(inputs).map(i => i.value).join('');
+    hidden.value = code;
+    submitBtn.disabled = code.length < 6;
+  }
+
+  /* Focus auto sur premier champ */
+  if (inputs[0]) inputs[0].focus();
+
+  /* Countdown 10 min */
+  let total = 10 * 60;
+  const countdownEl    = document.getElementById('countdown');
+  const resendText     = document.getElementById('resend-text');
+  const resendAction   = document.getElementById('resend-action');
+
+  const timer = setInterval(() => {
+    total--;
+    const m = String(Math.floor(total / 60)).padStart(2, '0');
+    const s = String(total % 60).padStart(2, '0');
+    if (countdownEl) countdownEl.textContent = `${m}:${s}`;
+    if (total <= 0) {
+      clearInterval(timer);
+      if (resendText)   resendText.style.display   = 'none';
+      if (resendAction) resendAction.style.display  = 'inline';
+    }
+  }, 1000);
+</script>
+{% endblock %}
