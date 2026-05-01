@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>{% block subject %}DB Travel Agency{% endblock %}</title>
+  <title>{% block subject %}{{ site_name }}{% endblock %}</title>
   <style>
     /*
      * Les clients email ne supportent pas les CSS externes.
@@ -20,7 +20,7 @@
     img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
     body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
 
-    /* Design tokens DB Travel Agency */
+    /* Design tokens email */
     :root {
       --primary: #1B3A7A;
       --primary-dark: #122860;
@@ -317,8 +317,7 @@
                 <tr>
                   <td align="center">
                     <div class="email-logo-box">
-                      <span class="email-logo-bold">DB</span>
-                      <span class="email-logo-light">Travel Agency</span>
+                      <span class="email-logo-bold">{{ site_name }}</span>
                     </div>
                   </td>
                 </tr>
@@ -345,8 +344,8 @@
           <tr>
             <td class="email-footer">
               <p class="email-footer-text">
-                Cet email a été envoyé par <strong>DB Travel Agency</strong><br />
-                Bafoussam, Cameroun — Spécialiste Visas &amp; Immigration
+                Cet email a été envoyé par <strong>{{ site_name }}</strong><br />
+                Douala &amp; Yaoundé, Cameroun — Visas, études &amp; voyages
               </p>
               <p class="email-footer-note">
                 Si vous n'êtes pas à l'origine de cette action, ignorez cet email.

@@ -8,8 +8,8 @@
     <!-- Logo -->
     <a href="{% url 'users:home' %}" class="nav-logo-link">
       <img
-        src="{% static 'images/logo.jpeg' %}"
-        alt="DB Travel Agency"
+        src="{% static agency.logo_path %}"
+        alt="{{ agency.name }}"
         class="nav-logo-img"
       />
     </a>

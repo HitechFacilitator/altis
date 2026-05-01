@@ -8,19 +8,19 @@
   <div class="hero-carousel" aria-hidden="true">
     <div class="hero-carousel-track" id="carouselTrack">
       <div class="hero-carousel-slide">
-        <img src="{% static 'images/v4.jpeg' %}" alt="Voyage" class="hero-carousel-img" />
+        <img src="{% static 'images/v4.jpg' %}" alt="Voyage" class="hero-carousel-img" />
         <div class="hero-carousel-overlay"></div>
       </div>
       <div class="hero-carousel-slide">
-        <img src="{% static 'images/v2.jpeg' %}" alt="Visa" class="hero-carousel-img" />
+        <img src="{% static 'images/v2.jpg' %}" alt="Visa" class="hero-carousel-img" />
         <div class="hero-carousel-overlay"></div>
       </div>
       <div class="hero-carousel-slide">
-        <img src="{% static 'images/v3.jpeg' %}" alt="Avion" class="hero-carousel-img" />
+        <img src="{% static 'images/v3.jpg' %}" alt="Avion" class="hero-carousel-img" />
         <div class="hero-carousel-overlay"></div>
       </div>
       <div class="hero-carousel-slide">
-        <img src="{% static 'images/voyage3.webp' %}" alt="Destination" class="hero-carousel-img" />
+        <img src="{% static 'images/v5.jpg' %}" alt="Destination" class="hero-carousel-img" />
         <div class="hero-carousel-overlay"></div>
       </div>
     </div>
@@ -56,7 +56,7 @@
         <svg class="w-3.5 h-3.5 text-accent" fill="currentColor" viewBox="0 0 20 20">
           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
         </svg>
-        Votre partenaire de confiance depuis 2020
+        Votre partenaire de confiance pour vos projets de voyage
       </div>
 
       <h1 class="hero-title animate-fade-in-up animation-delay-100">
@@ -66,8 +66,7 @@
       </h1>
 
       <p class="hero-subtitle animate-fade-in-up animation-delay-200">
-        Immigration, visas, billets d'avion, logement — DB Travel Agency accompagne
-        votre projet vers la France, l'Allemagne, les USA, le Luxembourg et bien d'autres pays.
+        {{ agency.hero_subtitle }}
       </p>
 
       <div class="hero-actions animate-fade-in-up animation-delay-300">
@@ -91,17 +90,11 @@
           Destinations disponibles
         </p>
         <div class="flex flex-wrap gap-2">
-          {% for country in countries %}
+          {% for country in agency.destinations %}
           <span class="country-pill bg-white/10 text-white border border-white/20">
             <span>{{ country.flag }}</span>
             <span class="text-white/85 text-xs">{{ country.name }}</span>
           </span>
-          {% empty %}
-          <span class="country-pill bg-white/10 text-white border border-white/20">🇫🇷 <span class="text-white/85 text-xs">France</span></span>
-          <span class="country-pill bg-white/10 text-white border border-white/20">🇩🇪 <span class="text-white/85 text-xs">Allemagne</span></span>
-          <span class="country-pill bg-white/10 text-white border border-white/20">🇺🇸 <span class="text-white/85 text-xs">USA</span></span>
-          <span class="country-pill bg-white/10 text-white border border-white/20">🇨🇭 <span class="text-white/85 text-xs">Suisse</span></span>
-          <span class="country-pill bg-white/10 text-white border border-white/20">🇱🇺 <span class="text-white/85 text-xs">Luxembourg</span></span>
           {% endfor %}
         </div>
       </div>
@@ -113,22 +106,22 @@
         <div class="floating-card w-full">
           <div class="floating-card-icon">✈️</div>
           <div>
-            <div class="floating-card-label">Clients satisfaits</div>
-            <div class="floating-card-value">500+ voyageurs</div>
+            <div class="floating-card-label">Bureaux</div>
+            <div class="floating-card-value">{{ agency.locations_summary }}</div>
           </div>
         </div>
         <div class="floating-card w-full">
           <div class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white text-xl flex-shrink-0">✅</div>
           <div>
-            <div class="floating-card-label">Taux de réussite</div>
-            <div class="floating-card-value text-accent">95 %</div>
+            <div class="floating-card-label">Accompagnement</div>
+            <div class="floating-card-value text-accent">Visite • Études • Résidence</div>
           </div>
         </div>
         <div class="floating-card w-full">
           <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white text-xl flex-shrink-0">🌍</div>
           <div>
             <div class="floating-card-label">Pays couverts</div>
-            <div class="floating-card-value">15+ destinations</div>
+            <div class="floating-card-value">{{ agency.destinations|length }} destinations</div>
           </div>
         </div>
       </div>

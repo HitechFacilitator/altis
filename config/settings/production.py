@@ -103,11 +103,11 @@ ANYMAIL = {
 # Valeurs par défaut pour production
 DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL",
-    default="DB Travel Agency <noreply@dbtravel.com>",
+    default="Atlis <noreply@dbtravel.com>",
 )
 EMAIL_SUBJECT_PREFIX = env(
     "DJANGO_EMAIL_SUBJECT_PREFIX",
-    default="[DB Travel] ",
+    default="[Atlis] ",
 )
 ACCOUNT_EMAIL_SUBJECT_PREFIX = EMAIL_SUBJECT_PREFIX
 

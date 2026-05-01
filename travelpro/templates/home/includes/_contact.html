@@ -24,7 +24,7 @@
           Nos coordonnées
         </h3>
         <p class="text-text-light text-sm mb-8">
-          Nous sommes disponibles du lundi au samedi, de 8h à 18h.
+          Contactez notre équipe à Douala, Yaoundé ou via nos lignes directes France et Cameroun.
         </p>
 
         <div class="contact-info-list">
@@ -40,8 +40,9 @@
             <div>
               <div class="contact-info-label">Adresse</div>
               <div class="contact-info-value">
-                Kamkop, Face station Tradex, Bâtiment Pharmacie Djoupé<br />
-                Bafoussam, Cameroun
+                {% for office in agency.offices %}
+                {% if office.city_display %}{{ office.city_display }}{% else %}{{ office.city }}{% endif %} : {{ office.address }}{% if not forloop.last %}<br />{% endif %}
+                {% endfor %}
               </div>
             </div>
           </div>
@@ -55,7 +56,11 @@
             </div>
             <div>
               <div class="contact-info-label">Téléphone / WhatsApp</div>
-              <div class="contact-info-value">+237 640 101 974</div>
+              <div class="contact-info-value">
+                {% for phone in agency.phones %}
+                <a href="{{ phone.href }}">{{ phone.label }} : {{ phone.display }}</a>{% if not forloop.last %}<br />{% endif %}
+                {% endfor %}
+              </div>
             </div>
           </div>
 
@@ -67,8 +72,8 @@
               </svg>
             </div>
             <div>
-              <div class="contact-info-label">Email</div>
-              <div class="contact-info-value">contact@dbtravelagency.cm</div>
+              <div class="contact-info-label">Destinations</div>
+              <div class="contact-info-value">{{ agency.destinations_summary }}</div>
             </div>
           </div>
 
@@ -80,8 +85,8 @@
               </svg>
             </div>
             <div>
-              <div class="contact-info-label">Horaires</div>
-              <div class="contact-info-value">Lun – Sam : 8h00 – 18h00</div>
+              <div class="contact-info-label">Présence</div>
+              <div class="contact-info-value">France et Cameroun</div>
             </div>
           </div>
 
@@ -153,8 +158,8 @@
                 <option value="passeport">Enrôlement passeport</option>
                 <option value="billet">Billet d'avion</option>
                 <option value="logement">Logement à l'arrivée</option>
-                <option value="langue">Cours de langues</option>
-                <option value="digital">Services digitaux</option>
+                <option value="langue">Projet d'études</option>
+                <option value="residence">Projet de résidence</option>
                 <option value="autre">Autre demande</option>
               </select>
               <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-custom">

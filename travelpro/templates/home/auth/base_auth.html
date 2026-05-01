@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Authentification{% endblock %} — DB Travel Agency</title>
+  <title>{% block title %}Authentification{% endblock %} — {{ agency.name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'css/output.css' %}" />
-  <link rel="icon" type="image/png" href="{% static 'images/logo.jpeg' %}" />
+  <link rel="icon" type="image/png" href="{% static agency.logo_path %}" />
 </head>
 <body class="bg-off-white font-body text-text antialiased">
 
@@ -20,16 +20,16 @@
   ══════════════════════════════════════ -->
   <div class="auth-panel-left">
     <img
-      src="{% block left_image %}{% static 'images/v1.jpeg' %}{% endblock %}"
-      alt="DB Travel Agency"
+      src="{% block left_image %}{% static 'images/v1.jpg' %}{% endblock %}"
+      alt="{{ agency.name }}"
       class="auth-panel-left-img"
     />
     <div class="auth-panel-left-overlay"></div>
 
     <div class="auth-panel-left-content">
       <img
-        src="{% static 'images/logo.jpeg' %}"
-        alt="DB Travel Agency"
+        src="{% static agency.logo_path %}"
+        alt="{{ agency.name }}"
         class="auth-panel-left-logo"
       />
 
@@ -45,7 +45,7 @@
       </h2>
 
       <p class="auth-panel-left-desc">
-        {% block left_desc %}Visas, billets d'avion, immigration — nous gérons tout pour vous depuis Bafoussam.{% endblock %}
+        {% block left_desc %}Visas, billets d'avion et accompagnement voyage depuis {{ agency.locations_summary }}.{% endblock %}
       </p>
 
       <div class="auth-panel-left-stats">
@@ -75,8 +75,8 @@
       <div class="auth-logo-mobile">
         <a href="{% url 'users:home' %}">
           <img
-            src="{% static 'images/logo.jpeg' %}"
-            alt="DB Travel Agency"
+            src="{% static agency.logo_path %}"
+            alt="{{ agency.name }}"
             class="auth-logo-mobile-img"
           />
         </a>

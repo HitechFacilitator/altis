@@ -1,12 +1,11 @@
 """
 travelpro/core/context_processors.py
 Processeurs de contexte globaux — données injectées dans tous les templates.
-
-À enregistrer dans settings.py > TEMPLATES > OPTIONS > context_processors :
-    'travelpro.core.context_processors.sidebar_context',
 """
 from datetime import date
 from django.db.models import Q
+
+from travelpro.core.agency import get_agency_context
 
 
 def sidebar_context(request):
@@ -51,3 +50,8 @@ def sidebar_context(request):
         pass
 
     return ctx
+
+
+def agency_context(request):
+    """Injecte les informations de marque et de contact dans les templates."""
+    return get_agency_context()

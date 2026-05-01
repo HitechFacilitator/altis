@@ -20,6 +20,10 @@ from travelpro.global_data.enum_choices import RoleChoices
 logger = logging.getLogger(__name__)
 
 
+def _site_name() -> str:
+    return getattr(settings, "SITE_NAME", "Atlis")
+
+
 def _generate_otp(length: int = 6) -> str:
     """Génère un code OTP numérique aléatoire."""
     return "".join(random.choices(string.digits, k=length))
@@ -63,10 +67,10 @@ def _send_otp_email(user, otp_code: str) -> bool:
         "user": user,
         "otp_code": otp_code,
         "site_url": settings.SITE_URL,
-        "site_name": getattr(settings, "SITE_NAME", "DB Travel Agency"),
+        "site_name": _site_name(),
     }
     return _send_html_email(
-        subject="[DB Travel Agency] Code de vérification de votre email",
+        subject=f"[{_site_name()}] Code de vérification de votre email",
         template_name="home/email/verification_email.html",
         context=context,
         recipient_list=[user.email],
@@ -79,10 +83,10 @@ def _send_reset_otp_email(user, otp_code: str) -> bool:
         "user": user,
         "otp_code": otp_code,
         "site_url": settings.SITE_URL,
-        "site_name": getattr(settings, "SITE_NAME", "DB Travel Agency"),
+        "site_name": _site_name(),
     }
     return _send_html_email(
-        subject="[DB Travel Agency] Code de réinitialisation de mot de passe",
+        subject=f"[{_site_name()}] Code de réinitialisation de mot de passe",
         template_name="home/email/password_reset_email.html",
         context=context,
         recipient_list=[user.email],
@@ -94,7 +98,7 @@ def _send_welcome_email(user) -> bool:
     context = {
         "user": user,
         "site_url": settings.SITE_URL,
-        "site_name": getattr(settings, "SITE_NAME", "DB Travel Agency"),
+        "site_name": _site_name(),
         "login_url": f"{settings.SITE_URL}/connexion/",
         "features": [
             "Gérer vos dossiers de voyage et visas",
@@ -103,7 +107,7 @@ def _send_welcome_email(user) -> bool:
         ],
     }
     return _send_html_email(
-        subject="[DB Travel Agency] Bienvenue sur notre plateforme !",
+        subject=f"[{_site_name()}] Bienvenue sur notre plateforme !",
         template_name="home/email/welcome_email.html",
         context=context,
         recipient_list=[user.email],

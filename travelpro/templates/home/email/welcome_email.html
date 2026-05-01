@@ -1,6 +1,6 @@
 {% extends "home/email/email_base.html" %}
 
-{% block subject %}Bienvenue sur DB Travel Agency — Compte activé !{% endblock %}
+{% block subject %}Bienvenue sur {{ site_name }} — Compte activé !{% endblock %}
 
 {% block header_extra %}
 <tr>
@@ -15,7 +15,7 @@
   <!-- Titre -->
   <h1 class="email-title">
     Bienvenue chez<br />
-    <span class="email-title-accent">DB Travel Agency !</span>
+    <span class="email-title-accent">{{ site_name }} !</span>
   </h1>
   <hr class="email-divider-accent" />
 

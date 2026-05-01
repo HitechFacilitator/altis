@@ -1,6 +1,6 @@
 {% extends "home/email/email_base.html" %}
 
-{% block subject %}Vérification de votre email — DB Travel Agency{% endblock %}
+{% block subject %}Vérification de votre email — {{ site_name }}{% endblock %}
 
 {% block header_extra %}
 <tr>
@@ -21,7 +21,7 @@
     Bonjour <strong>{{ user.get_full_name }}</strong>,
   </p>
   <p class="email-text">
-    Merci de votre inscription sur <strong>DB Travel Agency</strong>.
+    Merci de votre inscription sur <strong>{{ site_name }}</strong>.
     Pour activer votre compte, entrez le code ci-dessous dans la page de vérification.
   </p>
 
@@ -60,7 +60,7 @@
   <div class="email-security-box">
     <p class="email-security-text">
       🔒 <strong>Ne partagez jamais ce code.</strong>
-      DB Travel Agency ne vous demandera jamais votre code par téléphone ou email.
+      {{ site_name }} ne vous demandera jamais votre code par téléphone ou email.
     </p>
   </div>
 

@@ -7,18 +7,23 @@ from django.core.mail import send_mail
 from django.conf import settings
 
 
+def _site_name() -> str:
+    return getattr(settings, "SITE_NAME", "Atlis")
+
+
 def send_relance_prospect(prospect):
     """
     Notifie le Commercial qu'un prospect est à relancer.
     """
-    sujet = f"[DB Travel Agency] Relance prospect : {prospect.nom_complet}"
+    site_name = _site_name()
+    sujet = f"[{site_name}] Relance prospect : {prospect.nom_complet}"
     message = (
         f"Bonjour {prospect.commercial.get_full_name()},\n\n"
         f"Le prospect {prospect.nom_complet} est à relancer aujourd'hui.\n"
         f"Destinations souhaitées : {prospect.destinations}\n"
         f"Budget estimé : {prospect.budget_estime}\n\n"
         f"Connectez-vous à TravelPro pour accéder à la fiche.\n\n"
-        f"L'équipe DB Travel Agency"
+        f"L'équipe {site_name}"
     )
     send_mail(
         subject=sujet,
@@ -45,7 +50,8 @@ def send_facture_soumise(facture):
     if not destinataires:
         return
 
-    sujet = f"[DB Travel Agency] Facture {facture.numero} soumise à validation"
+    site_name = _site_name()
+    sujet = f"[{site_name}] Facture {facture.numero} soumise à validation"
     message = (
         f"Bonjour,\n\n"
         f"L'agent {facture.agent.get_full_name()} a soumis la facture "
@@ -54,7 +60,7 @@ def send_facture_soumise(facture):
         f"Montant TTC : {facture.montant_ttc} {facture.devise}\n"
         f"Échéance : {facture.date_echeance}\n\n"
         f"Connectez-vous à TravelPro pour valider ou rejeter.\n\n"
-        f"L'équipe DB Travel Agency"
+        f"L'équipe {site_name}"
     )
     send_mail(
         subject=sujet,
@@ -69,14 +75,15 @@ def send_facture_validee(facture):
     """
     Notifie l'Agent de voyage que sa facture a été validée.
     """
-    sujet = f"[DB Travel Agency] Facture {facture.numero} validée"
+    site_name = _site_name()
+    sujet = f"[{site_name}] Facture {facture.numero} validée"
     message = (
         f"Bonjour {facture.agent.get_full_name()},\n\n"
         f"Votre facture {facture.numero} a été validée par le Directeur.\n"
         f"Client : {facture.client.nom_complet}\n"
         f"Montant TTC : {facture.montant_ttc} {facture.devise}\n\n"
         f"Vous pouvez maintenant enregistrer les paiements.\n\n"
-        f"L'équipe DB Travel Agency"
+        f"L'équipe {site_name}"
     )
     send_mail(
         subject=sujet,
@@ -91,13 +98,14 @@ def send_facture_rejetee(facture):
     """
     Notifie l'Agent de voyage que sa facture a été rejetée avec le motif.
     """
-    sujet = f"[DB Travel Agency] Facture {facture.numero} rejetée"
+    site_name = _site_name()
+    sujet = f"[{site_name}] Facture {facture.numero} rejetée"
     message = (
         f"Bonjour {facture.agent.get_full_name()},\n\n"
         f"Votre facture {facture.numero} a été rejetée par le Directeur.\n"
         f"Motif : {facture.motif_rejet}\n\n"
         f"Veuillez corriger les informations et resoumettre la facture.\n\n"
-        f"L'équipe DB Travel Agency"
+        f"L'équipe {site_name}"
     )
     send_mail(
         subject=sujet,
@@ -134,16 +142,17 @@ def send_bienvenue_utilisateur(user, mot_de_passe_provisoire: str):
     """
     Envoie les identifiants de connexion à un nouvel utilisateur créé par l'admin.
     """
-    sujet = "[DB Travel Agency] Vos identifiants de connexion"
+    site_name = _site_name()
+    sujet = f"[{site_name}] Vos identifiants de connexion"
     message = (
         f"Bonjour {user.get_full_name()},\n\n"
-        f"Votre compte DB Travel Agency a été créé.\n\n"
+        f"Votre compte {site_name} a été créé.\n\n"
         f"Email : {user.email}\n"
         f"Mot de passe provisoire : {mot_de_passe_provisoire}\n"
         f"Rôle : {user.get_role_display()}\n\n"
         f"Veuillez vous connecter et changer votre mot de passe.\n"
         f"Lien : {settings.SITE_URL}/connexion/\n\n"
-        f"L'équipe DB Travel Agency"
+        f"L'équipe {site_name}"
     )
     send_mail(
         subject=sujet,

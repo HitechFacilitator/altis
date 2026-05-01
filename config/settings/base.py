@@ -55,7 +55,7 @@ DATABASES = {
 DATABASES["default"]["ATOMIC_REQUESTS"] = True
 # https://docs.djangoproject.com/en/stable/ref/settings/#std:setting-DEFAULT_AUTO_FIELD
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-print("DB CONFIG:", DATABASES["default"])
+# print("DB CONFIG:", DATABASES["default"])
 
 # URLS
 # ------------------------------------------------------------------------------
@@ -203,6 +203,7 @@ TEMPLATES = [
                 "django.template.context_processors.tz",
                 "django.contrib.messages.context_processors.messages",
                # "travelpro.users.context_processors.allauth_settings",
+               "travelpro.core.context_processors.agency_context",
                "travelpro.core.context_processors.sidebar_context",
             ],
         },
@@ -259,14 +260,14 @@ INSTALLED_APPS += ["anymail"]   # Ajoute ceci (une seule fois)
 # Valeurs par défaut (sécurisées)
 DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL",
-    default="DB Travel Agency <noreply@dbtravel.com>",
+    default="Atlis <noreply@dbtravel.com>",
 )
-EMAIL_SUBJECT_PREFIX = env("DJANGO_EMAIL_SUBJECT_PREFIX", default="[DB Travel] ")
+EMAIL_SUBJECT_PREFIX = env("DJANGO_EMAIL_SUBJECT_PREFIX", default="[Atlis] ")
 EMAIL_TIMEOUT = 10
 
 # URL du site (utilisé dans les templates email)
 SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000")
-SITE_NAME = "DB Travel Agency"
+SITE_NAME = "Atlis"
 
 # ADMIN
 # ------------------------------------------------------------------------------
