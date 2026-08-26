@@ -18,8 +18,6 @@
 
 </div>
 
-> 📦 **Naming note:** the repository is called `altis`, but the product itself is **TravelPro** (`name = "travelpro"` in `pyproject.toml`, `name = "tchokoss"` in `package.json`). Consider renaming the repo to `travelpro` for clarity, or explain the naming in this section if it's intentional.
-
 <a id="overview"></a>
 ## 📖 Overview
 
